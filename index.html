@@ -27,7 +27,7 @@
 <script>try{var zt=localStorage.getItem('zp-theme');if(!zt)zt=matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light';document.documentElement.dataset.theme=zt;if(localStorage.getItem('zp-reduced-motion')==='1'||matchMedia('(prefers-reduced-motion:reduce)').matches)document.documentElement.classList.add('zp-reduced-motion')}catch(e){}</script>
 <script>try{if(!sessionStorage.getItem('np-intro')&&!matchMedia('(prefers-reduced-motion:reduce)').matches)document.documentElement.classList.add('wi')}catch(e){}</script>
 
-  <link rel="stylesheet" href="styles.css?v=skyice28"/>
+  <link rel="stylesheet" href="styles.css?v=skyice30"/>
 </head>
 <body>
 <div id="ld" role="status" aria-live="polite"><i class="ld-logo" aria-hidden="true"><img src="icon.svg?v=2" alt="" width="40" height="40"></i><p id="ld-t">Membaca data…</p><span class="ld-bar" aria-hidden="true"><b></b></span></div>
@@ -192,10 +192,10 @@
 <div class="head"><span aria-hidden="true" class="logo lg-mini">♪</span><div><h2>Lyric Motion</h2><div class="sub">Create lyric video dari judul lagu</div></div></div>
 <form id="ly-form">
 <label class="tl-l" for="ly-q">Song title</label>
-<input class="tl-i" id="ly-q" maxlength="150" autocomplete="off" required>
+<input class="tl-i" id="ly-q" placeholder="My Song" maxlength="150" autocomplete="off" required>
 <p class="tl-m">Boleh tambahkan rentang waktu, contoh: seize the day avenged sevenfold 0:58-1:10</p>
 <label class="tl-l" for="ly-t">Theme</label>
-<input class="tl-i" id="ly-t" maxlength="30" autocomplete="off">
+<input class="tl-i" id="ly-t" placeholder="My Theme" maxlength="30" autocomplete="off">
 <p class="tl-m">Kosongkan untuk tema default, atau ketik custom theme.</p>
 <div class="btns"><button class="btn" id="ly-go" type="submit">Create Video</button></div>
 </form>
@@ -235,7 +235,7 @@
 <div class="head"><span aria-hidden="true" class="logo lg-mini">⤓</span><div><h2>Downloader</h2><div class="sub">Download video dan audio dari social media</div></div></div>
 <form id="dl-form">
 <label class="tl-l" for="dl-url">Link</label>
-<input class="tl-i" id="dl-url" type="url" maxlength="600" autocomplete="off" autocapitalize="none" spellcheck="false" required>
+<input class="tl-i" id="dl-url" placeholder="https://example.com/video" type="url" maxlength="600" autocomplete="off" autocapitalize="none" spellcheck="false" required>
 <div class="btns"><button class="btn" id="dl-go" type="submit">Get Media</button></div>
 </form>
 <div class="tl-bar det" id="dl-bar" role="progressbar" aria-label="Download progress" aria-valuemin="0" aria-valuemax="100" hidden><i></i></div>
@@ -274,6 +274,6 @@
   <script src="https://cdn.jsdelivr.net/npm/vanta@0.5.24/dist/vanta.net.min.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/rough-notation@0.5.1/lib/rough-notation.iife.js" defer></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/lottie-web/5.12.2/lottie.min.js" defer></script>
-  <script src="app.js?v=skyice28" defer></script>
+  <script src="app.js?v=skyice30" defer></script>
 </body>
 </html>
