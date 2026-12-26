@@ -1,5 +1,5 @@
-const CACHE = 'zhenzhub-tools-sky-ice-v26';
-const APP_SHELL = ['./', './index.html', './styles.css?v=skyice26', './app.js?v=skyice26', './manifest.webmanifest', './icon.svg?v=2'];
+const CACHE = 'zhenzhub-tools-sky-ice-v28';
+const APP_SHELL = ['./', './index.html', './styles.css?v=skyice28', './app.js?v=skyice28', './manifest.webmanifest', './icon.svg?v=2'];
 
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(APP_SHELL)));
@@ -17,7 +17,7 @@ self.addEventListener('activate', event => {
 self.addEventListener('fetch', event => {
   const request = event.request;
   const url = new URL(request.url);
-  if (request.method !== 'GET' || url.origin !== self.location.origin || url.pathname.startsWith('/.netlify/')) return;
+  if (request.method !== 'GET' || url.origin !== self.location.origin || url.pathname.startsWith('/.netlify/') || url.pathname === '/media') return;
 
   // Keep navigations fresh after deploy while retaining an offline app-shell fallback.
   if (request.mode === 'navigate') {

@@ -1,3 +1,15 @@
+/* Satu sistem download untuk semua tool.
+   File lokal (blob) langsung diunduh; file dari server lain lewat /media (edge function). */
+(function(){
+var HOSTS=['tiktokcdn.com','tiktokcdn-us.com','tiktokcdn-eu.com','tiktokv.com','cdninstagram.com','fbcdn.net','twimg.com','googlevideo.com','rfweb2apk.rfdevv.com','ikyyxd.my.id'],proxy=false;
+window.zpProxyReady=fetch('/media',{cache:'no-store'}).then(function(r){proxy=r.status===403}).catch(function(){});
+window.zpDownloadLink=function(a,url,name){var u=new URL(url,location.href),ok=HOSTS.some(function(h){return u.hostname===h||u.hostname.endsWith('.'+h)});
+ a.removeAttribute('target');a.rel='noopener noreferrer';a.download=name;
+ if(u.protocol==='blob:')a.href=url;
+ else if(proxy&&ok)a.href='/media?'+new URLSearchParams({url:u.href,name:name});
+ else{a.href=u.href;a.target='_blank';a.removeAttribute('download')}};
+})();
+
 // ZhenzHub — tools workspace application.
 
 (function(){
@@ -639,7 +651,7 @@ form.addEventListener('submit',async function(ev){
   try{out=await call(API+qs,ctl.signal)}
   catch(e){if(e.server||e.name==='AbortError')throw e;out=await call('/.netlify/functions/lyrics-motion'+qs,ctl.signal)}
   if(blobUrl)URL.revokeObjectURL(blobUrl);blobUrl=out.blob?URL.createObjectURL(out.blob):null;
-  var src=blobUrl||out.url;v.src=src;$('ly-open').href=src;if(blobUrl)$('ly-open').download='lyric-motion.mp4';else $('ly-open').removeAttribute('download');
+  var src=blobUrl||out.url;v.src=src;await window.zpProxyReady;window.zpDownloadLink($('ly-open'),src,'lyric-motion-'+Date.now()+'.mp4');
   progress(100,'Done');$('ly-res').hidden=false;say('Done. Video siap diputar.','okk');
  }catch(e){$('ly-bar').hidden=true;say(e.name==='AbortError'?'Proses terlalu lama. Coba rentang lirik yang lebih pendek.':e.server?e.message:'Tidak bisa menghubungi server. Periksa koneksi lalu coba lagi.','err')}
  finally{clearInterval(tick);clearTimeout(timer);btn.disabled=false;btn.textContent='Create Video'}
@@ -675,7 +687,7 @@ form.addEventListener('submit',async function(ev){
   var data;
   try{data=await send(BASE+'/api/apk/build',fd)}
   catch(e){if(e.server||e.name==='TimeoutError')throw e;data=await send('/.netlify/functions/web2apk',fd)}
-  $('wa-dl').href=new URL(data.downloadUrl,BASE).href;clearInterval(tick);progress(100,'Done');$('wa-res').hidden=false;say('Done. APK siap di-download.','okk');
+  await window.zpProxyReady;window.zpDownloadLink($('wa-dl'),new URL(data.downloadUrl,BASE).href,(pkg||'app')+'.apk');clearInterval(tick);progress(100,'Done');$('wa-res').hidden=false;say('Done. APK siap di-download.','okk');
  }catch(e){$('wa-bar').hidden=true;say(e.server?e.message:e.name==='TimeoutError'?'Build terlalu lama. Coba lagi nanti.':'Tidak bisa menghubungi server. Coba lagi.','err')}
  finally{clearInterval(tick);btn.disabled=false;btn.textContent='Build APK'}
 });
@@ -722,8 +734,10 @@ form.addEventListener('submit',async function(ev){
   try{out=await call(API+qs)}catch(e){if(e.server||e.name==='TimeoutError')throw e;out=await call('/.netlify/functions/downloader'+qs)}
   var t=$('dl-thumb');t.hidden=!safe(out.r.thumbnail);if(!t.hidden)t.src=out.r.thumbnail;
   $('dl-title').textContent=[out.r.author,out.r.title].filter(Boolean).join(' — ').slice(0,180);
-  var box=$('dl-list');box.textContent='';
-  out.list.forEach(function(m){var a=document.createElement('a');a.className='btn';a.href=m.url;a.target='_blank';a.rel='noopener noreferrer';a.textContent=label(m);box.appendChild(a)});
+  var box=$('dl-list');box.textContent='';await window.zpProxyReady;
+  out.list.forEach(function(m,i){var a=document.createElement('a');a.className='btn';a.textContent=label(m);
+   var ext=String(m.extension||(m.type==='audio'?'mp3':m.type==='image'?'jpg':'mp4')).replace(/\W/g,'').slice(0,5);
+   window.zpDownloadLink(a,m.url,'zhenzhub-'+Date.now()+'-'+(i+1)+'.'+ext);box.appendChild(a)});
   clearTimeout(later);prog(100,'Done. Pilih format untuk download.');$('dl-msg').className='tl-m okk';$('dl-res').hidden=false;
  }catch(e){$('dl-bar').hidden=true;say(e.server?e.message:'Tidak bisa menghubungi server. Coba lagi.','err')}
  finally{clearTimeout(later);btn.disabled=false;btn.textContent='Get Media'}
