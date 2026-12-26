@@ -358,7 +358,7 @@ d.addEventListener('pointerout',function(e){var c=e.target.closest&&e.target.clo
  var tools=d.querySelectorAll('#ttabs .ttab').length;
  var mini=3;
  var stats=d.createElement('div');stats.className='zp-stats';stats.setAttribute('aria-label','Ringkasan fitur');
- stats.innerHTML='<div class="zp-stat"><strong>01</strong><span>Personal hub</span></div><div class="zp-stat"><strong>'+String(tools||2).padStart(2,'0')+'</strong><span>Main tools</span></div><div class="zp-stat"><strong>'+String(mini).padStart(2,'0')+'</strong><span>Support tools</span></div>';
+ stats.innerHTML='<div class="zp-stat"><strong>01</strong><span>Personal hub</span></div><div class="zp-stat"><strong>'+String(tools||2).padStart(2,'0')+'</strong><span>Main tools</span></div><div class="zp-stat"><strong>'+String(mini).padStart(2,'0')+'</strong><span>Support menu</span></div>';
  var feat=home.querySelector('.feat');if(feat)home.insertBefore(stats,feat);
  /* Sticky header elevation and scroll progress are passive and lightweight. */
  function scrollState(){if(bar)bar.classList.toggle('sc',window.scrollY>12)}
