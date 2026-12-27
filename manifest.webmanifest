@@ -1,11 +1,11 @@
 {
-  "name": "ZhenzHub",
-  "short_name": "ZhenzHub",
+  "name": "Resumi Tools",
+  "short_name": "Resumi Tools",
   "description": "Digital tools hub untuk mengolah media dan produktivitas.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
   "background_color": "#10242e",
   "theme_color": "#112934",
-  "icons": [{"src":"./icon.svg?v=2","sizes":"any","type":"image/svg+xml","purpose":"any"}]
+  "icons": [{"src":"./icon.svg?v=3","sizes":"any","type":"image/svg+xml","purpose":"any"}]
 }

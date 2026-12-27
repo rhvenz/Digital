@@ -4,9 +4,14 @@ const crypto = require('crypto');
 const DOMAIN = process.env.SUB_DOMAIN || 'resumi.web.id';
 const RESERVED = ['www', 'mail', 'email', 'smtp', 'imap', 'pop', 'ftp', 'ns', 'ns1', 'ns2', 'admin', 'root', 'api', 'cpanel', 'login', 'secure', 'account', 'verify', 'bank', 'bca', 'bri', 'bni', 'mandiri', 'dana', 'gopay', 'ovo', 'shopeepay', 'paypal', 'google', 'facebook', 'instagram', 'whatsapp'];
 
+// Batas untuk layanan publik (dicatat di kolom comment record, tanpa database)
+const PER_IP_PER_DAY = 10;
+const PER_DAY = 40;
+const TOTAL = 150; // paket Free dibatasi 200 record, sisakan untuk kamu
+const BLOCKED = /(login|signin|verify|verif|secure|account|bank|bca|bri|bni|mandiri|dana|gopay|ovo|paypal|google|facebook|instagram|whatsapp|telegram|tiktok|netflix|shopee|tokopedia|claim|klaim|hadiah|bonus|admin|support)/;
+
 const reply = (statusCode, body) => ({ statusCode, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }, body: JSON.stringify(body) });
 const fail = (statusCode, message) => reply(statusCode, { success: false, message });
-const hash = (v) => crypto.createHash('sha256').update(String(v)).digest();
 
 function validIPv4(ip) {
   const p = ip.split('.');
@@ -18,19 +23,18 @@ function validIPv4(ip) {
 
 exports.handler = async function (event) {
   if (event.httpMethod !== 'POST') return fail(405, 'Method tidak diizinkan.');
-  const { CF_ZONE_ID: zone, CF_API_TOKEN: token, SUB_ACCESS_CODE: code } = process.env;
-  if (!zone || !token || !code) return fail(503, 'Fitur belum dikonfigurasi di server.');
+  const { CF_ZONE_ID: zone, CF_API_TOKEN: token } = process.env;
+  if (!zone || !token) return fail(503, 'Fitur belum dikonfigurasi di server.');
 
   let input;
   try { input = JSON.parse(event.body || '{}') || {}; } catch (_) { return fail(400, 'Request tidak valid.'); }
-  if (!crypto.timingSafeEqual(hash(input.code || ''), hash(code))) return fail(401, 'Kode akses salah.');
 
   const name = String(input.name || '').trim().toLowerCase();
   const type = input.type === 'CNAME' ? 'CNAME' : input.type === 'A' ? 'A' : '';
   const target = String(input.target || '').trim().toLowerCase().replace(/\.$/, '');
 
   if (!/^[a-z0-9]([a-z0-9-]{1,30}[a-z0-9])$/.test(name)) return fail(400, 'Nama 3-32 karakter: huruf, angka, atau tanda hubung.');
-  if (RESERVED.includes(name)) return fail(400, 'Nama itu tidak boleh dipakai.');
+  if (RESERVED.includes(name) || BLOCKED.test(name.replace(/-/g, ''))) return fail(400, 'Nama itu tidak boleh dipakai.');
   if (!type) return fail(400, 'Pilih tipe A atau CNAME.');
   if (type === 'A' && !validIPv4(target)) return fail(400, 'Masukkan IPv4 publik yang valid.');
   if (type === 'CNAME' && !/^(?=.{4,253}$)([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,}$/.test(target)) return fail(400, 'Target CNAME harus domain, tanpa https://');
@@ -42,9 +46,25 @@ exports.handler = async function (event) {
     const found = await (await fetch(`${api}?name=${encodeURIComponent(full)}`, { headers, signal: AbortSignal.timeout(8000) })).json();
     if (!found.success) return fail(502, 'Cloudflare menolak akses. Cek token dan Zone ID.');
     if (found.result.length) return fail(409, 'Subdomain sudah dipakai.');
+    const ip = event.headers['x-nf-client-connection-ip'] || 'unknown';
+    const who = crypto.createHmac('sha256', token).update(ip).digest('hex').slice(0, 16);
+    const day = new Date(Date.now() + 7 * 36e5).toISOString().slice(0, 10); // tanggal WIB
+    const count = async (query) => {
+      const data = await (await fetch(`${api}?per_page=5&${query}`, { headers, signal: AbortSignal.timeout(8000) })).json();
+      if (!data.success) throw new Error('count');
+      return data.result_info.total_count;
+    };
+    const [mine, today, total] = await Promise.all([
+      count('comment.startswith=' + encodeURIComponent(`zh:${day}:${who}`)),
+      count('comment.startswith=' + encodeURIComponent(`zh:${day}:`)),
+      count('comment.startswith=zh%3A')
+    ]);
+    if (mine >= PER_IP_PER_DAY) return fail(429, 'Batas 10 subdomain per hari. Coba lagi besok.');
+    if (today >= PER_DAY) return fail(429, 'Kuota hari ini habis. Coba lagi besok.');
+    if (total >= TOTAL) return fail(429, 'Kuota subdomain sudah penuh.');
     const made = await (await fetch(api, {
       method: 'POST', headers, signal: AbortSignal.timeout(8000),
-      body: JSON.stringify({ type, name: full, content: target, ttl: 1, proxied: false, comment: 'dibuat via ZhenzHub' })
+      body: JSON.stringify({ type, name: full, content: target, ttl: 1, proxied: false, comment: `zh:${day}:${who}` })
     })).json();
     if (!made.success) return fail(502, 'Gagal membuat subdomain. Coba lagi.');
     return reply(200, { success: true, domain: full, type, target });

@@ -10,7 +10,7 @@ window.zpDownloadLink=function(a,url,name){var u=new URL(url,location.href),ok=H
  else{a.href=u.href;a.target='_blank';a.removeAttribute('download')}};
 })();
 
-// ZhenzHub — tools workspace application.
+// Resumi Tools — tools workspace application.
 
 (function(){
 var $=function(i){return document.getElementById(i)},root=document.documentElement;
@@ -312,7 +312,7 @@ var b=$('thm');
 function sync(){b.setAttribute('aria-pressed',root.dataset.theme==='dark')}sync();
 var target=null,run=0;
 function setTheme(next,el){target=next;
- function apply(){root.dataset.theme=next;try{localStorage.setItem('zp-theme',next)}catch(e){}sync();var c=$('setting-dark');if(c)c.checked=next==='dark'}
+ function apply(){root.dataset.theme=next;try{if((next==='dark')===matchMedia('(prefers-color-scheme: dark)').matches)localStorage.removeItem('rt-theme');else localStorage.setItem('rt-theme',next)}catch(e){}sync();var c=$('setting-dark');if(c)c.checked=next==='dark'}
  if(still||root.classList.contains('zp-reduced-motion')){apply();return}
  var id=++run,done=function(){if(id===run){root.classList.remove('theme-anim','theme-fade');target=null}};
  if(!document.startViewTransition){root.classList.add('theme-fade');void root.offsetWidth;apply();setTimeout(done,500);return}
@@ -321,6 +321,10 @@ function setTheme(next,el){target=next;
  root.classList.add('theme-anim');
  document.startViewTransition(apply).finished.then(done,done)}
 window.zpSetTheme=setTheme;
+/* tema HP berubah: website langsung mengikuti */
+var device=matchMedia('(prefers-color-scheme: dark)'),follow=function(){try{localStorage.removeItem('rt-theme')}catch(e){}
+ root.dataset.theme=device.matches?'dark':'light';sync();var c=document.getElementById('setting-dark');if(c)c.checked=device.matches};
+if(device.addEventListener)device.addEventListener('change',follow);else device.addListener(follow);
 var ib=$('intro-thm');if(ib)ib.addEventListener('click',function(e){e.stopPropagation();setTheme((target||root.dataset.theme)==='dark'?'light':'dark',ib)});
 b.addEventListener('click',function(){setTheme((target||root.dataset.theme)==='dark'?'light':'dark',b)});
 /* 2. transisi antar halaman searah + skeleton */
@@ -438,12 +442,12 @@ d.addEventListener('pointerout',function(e){var c=e.target.closest&&e.target.clo
 (function(){
 var ld=document.getElementById('ld');if(!ld)return;
 var bar=ld.querySelector('b'),timer,last=null,names={home:'Home',tools:'Tools'};
-var steps={ZhenzHub:['Membaca data…','Menyiapkan tampilan…','Preparing page…'],Home:['Membuka Home…','Menyusun menu…','Preparing page…'],Tools:['Membaca tools…','Menyiapkan fitur…','Preparing page…'],Support:['Membuka Support…','Menyiapkan bantuan…','Preparing page…']},later=[];
-function show(name){clearTimeout(timer);later.forEach(clearTimeout);var t=document.getElementById('ld-t'),list=steps[name]||steps.ZhenzHub;
+var steps={"Resumi Tools":['Membaca data…','Menyiapkan tampilan…','Preparing page…'],Home:['Membuka Home…','Menyusun menu…','Preparing page…'],Tools:['Membaca tools…','Menyiapkan fitur…','Preparing page…'],Support:['Membuka Support…','Menyiapkan bantuan…','Preparing page…']},later=[];
+function show(name){clearTimeout(timer);later.forEach(clearTimeout);var t=document.getElementById('ld-t'),list=steps[name]||steps["Resumi Tools"];
  t.textContent=list[0];later=[setTimeout(function(){t.textContent=list[1]},450),setTimeout(function(){t.textContent=list[2]},900)];ld.classList.remove('off');
  bar.style.animation='none';void bar.offsetWidth;bar.style.animation='';timer=setTimeout(function(){ld.classList.add('off')},1350)}
 last=location.hash||'#beranda';
-show(document.getElementById('intro')?'ZhenzHub':(document.querySelector('#bn a[aria-current] span, #bn a.on')||{}).textContent||'ZhenzHub');
+show(document.getElementById('intro')?'Resumi Tools':(document.querySelector('#bn a[aria-current] span, #bn a.on')||{}).textContent||'Resumi Tools');
 var open=document.getElementById('welcome-open');if(open)open.addEventListener('click',function(){show('Home')});
 addEventListener('hashchange',function(){var now=location.hash||'#beranda';if(now===last)return;last=now;
  var link=[].filter.call(document.querySelectorAll('#bn a'),function(x){return x.getAttribute('href')===now})[0];
@@ -465,7 +469,7 @@ addEventListener('hashchange',function(){setTimeout(view,30)});
 document.addEventListener('click',function(e){if(e.target.closest('.ttab,.tc,.ts'))setTimeout(function(){var p=document.querySelector('#v-tools:not([hidden]) [role=tabpanel]:not([hidden])');if(p)rise(p.children,0,45)},40)},true);
 })();
 
-/* ZhenzHub workspace upgrades: local activity, favorites, batch images, settings and PWA. */
+/* Resumi Tools workspace upgrades: local activity, favorites, batch images, settings and PWA. */
 (function(){
   'use strict';
   var $=function(id){return document.getElementById(id)};
@@ -746,7 +750,7 @@ form.addEventListener('submit',async function(ev){
   var box=$('dl-list');box.textContent='';await window.zpProxyReady;
   out.list.forEach(function(m,i){var a=document.createElement('a');a.className='btn';a.textContent=label(m);
    var ext=String(m.extension||(m.type==='audio'?'mp3':m.type==='image'?'jpg':'mp4')).replace(/\W/g,'').slice(0,5);
-   window.zpDownloadLink(a,m.url,'zhenzhub-'+Date.now()+'-'+(i+1)+'.'+ext);box.appendChild(a)});
+   window.zpDownloadLink(a,m.url,'resumi-'+Date.now()+'-'+(i+1)+'.'+ext);box.appendChild(a)});
   clearTimeout(later);prog(100,'Done. Pilih format untuk download.');$('dl-msg').className='tl-m okk';$('dl-res').hidden=false;
  }catch(e){$('dl-bar').hidden=true;say(e.server?e.message:'Tidak bisa menghubungi server. Coba lagi.','err')}
  finally{clearTimeout(later);btn.disabled=false;btn.textContent='Get Media'}
@@ -782,8 +786,8 @@ function say(t,c){$('sd-msg').textContent=t;$('sd-msg').className='tl-m'+(c?' '+
 function prog(p,t){$('sd-bar').hidden=false;$('sd-bar').style.setProperty('--w',p+'%');$('sd-bar').setAttribute('aria-valuenow',p);say(t)}
 form.addEventListener('submit',async function(ev){
  ev.preventDefault();var btn=$('sd-go');
- var body={name:$('sd-name').value.trim(),type:$('sd-type').value,target:$('sd-target').value.trim(),code:$('sd-code').value};
- if(!body.name||!body.target||!body.code)return say('Isi semua kolom.','err');
+ var body={name:$('sd-name').value.trim(),type:$('sd-type').value,target:$('sd-target').value.trim()};
+ if(!body.name||!body.target)return say('Isi semua kolom.','err');
  btn.disabled=true;btn.textContent='Processing…';prog(25,'Mengecek nama…');
  var later=setTimeout(function(){prog(70,'Membuat record DNS…')},800);
  try{
