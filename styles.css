@@ -1683,3 +1683,19 @@ html[data-theme] body #v-tools #tsub:not([hidden]){display:grid!important;grid-t
 @keyframes ts-in{from{opacity:0;translate:0 -10px;scale:.96}}
 details[open]>:not(summary){animation:det-in .35s cubic-bezier(.22,1,.36,1)}
 @keyframes det-in{from{opacity:0;translate:0 -6px}}
+
+#tsub{transition:opacity .42s ease .15s}
+#tsub.closing{opacity:0;pointer-events:none}
+#tsub.closing .ts{animation:ts-out .42s cubic-bezier(.64,0,.78,0) .15s forwards!important}
+#tsub.closing .ts:nth-child(2){animation-delay:.1s!important}#tsub.closing .ts:nth-child(3){animation-delay:.05s!important}#tsub.closing .ts:nth-child(4){animation-delay:0s!important}
+@keyframes ts-out{to{opacity:0;translate:0 -10px;scale:.96}}
+
+#v-profile details{box-sizing:border-box}
+#v-profile details>:not(summary){animation:none!important}
+#v-profile details summary::after{transition:transform .42s cubic-bezier(.22,1,.36,1),background .3s!important}
+#v-profile details.closing[open] summary::after{transform:none}
+#v-profile details summary:active{scale:.98}
+
+html[data-theme] body #v-tools #tsub .ts[data-t=subdomain]{grid-column:1/-1}
+select.tl-i{width:100%;box-sizing:border-box;color:var(--ink);background:var(--glass)}select.tl-i option{color:#06304d;background:#fff}
+#tsub .ts:nth-child(5){animation-delay:.2s!important}

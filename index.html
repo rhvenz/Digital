@@ -27,7 +27,7 @@
 <script>try{var zt=localStorage.getItem('zp-theme');if(!zt)zt=matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light';document.documentElement.dataset.theme=zt;if(localStorage.getItem('zp-reduced-motion')==='1'||matchMedia('(prefers-reduced-motion:reduce)').matches)document.documentElement.classList.add('zp-reduced-motion')}catch(e){}</script>
 <script>try{if(!sessionStorage.getItem('np-intro')&&!matchMedia('(prefers-reduced-motion:reduce)').matches)document.documentElement.classList.add('wi')}catch(e){}</script>
 
-  <link rel="stylesheet" href="styles.css?v=skyice30"/>
+  <link rel="stylesheet" href="styles.css?v=skyice33"/>
 </head>
 <body>
 <div id="ld" role="status" aria-live="polite"><i class="ld-logo" aria-hidden="true"><img src="icon.svg?v=2" alt="" width="40" height="40"></i><p id="ld-t">Membaca data…</p><span class="ld-bar" aria-hidden="true"><b></b></span></div>
@@ -60,7 +60,7 @@
 </div></div>
 <div class="feat">
 <a class="card home-support-card" href="#profile" style="--c:51,176,234"><div class="lrow"><span aria-hidden="true" class="logo lg-support"></span></div><h3>Support</h3><p>Guide dan bantuan via Telegram.</p><span class="go">Open support</span></a>
-<a class="card home-tools-card" href="#tools" style="--c:40,161,217"><div class="lrow"><span aria-hidden="true" class="logo lg-tools"></span></div><h3>Tools</h3><p>HD Foto, AM Prem, Lyric Motion, Web2Apk, dan Downloader.</p><span class="go">Open tools</span></a>
+<a class="card home-tools-card" href="#tools" style="--c:40,161,217"><div class="lrow"><span aria-hidden="true" class="logo lg-tools"></span></div><h3>Tools</h3><p>HD Foto, AM Prem, Lyric Motion, Web2Apk, Downloader, dan Subdomain.</p><span class="go">Open tools</span></a>
 
 </div>
 <section class="dashboard-panel" aria-label="Ringkasan penggunaan">
@@ -90,15 +90,11 @@
     <a class="btn" href="https://t.me/nierzhenz" target="_blank" rel="noopener noreferrer">Contact via Telegram ↗</a>
     <p class="support-note">Saat melapor, sertakan nama fitur, perangkat/browser, dan tangkapan layar kendala. Jangan kirim kata sandi atau data pribadi yang bersifat rahasia.</p>
   </article>
-  <article class="workspace-card support-card">
-    <span class="eyebrow">GETTING STARTED</span><h2>Quick Guide</h2>
-    <ol class="support-steps"><li>Pilih menu yang you need.</li><li>Read keterangan di setiap fitur.</li><li>Upload file dengan supported format.</li><li>Download hasil lalu check ulang file-nya.</li></ol>
-  </article>
 </div>
 </section>
 <section class="view" hidden="" id="v-tools">
 <h1>Tools</h1>
-<p class="lead">Pakai HD Foto, AM Prem, Lyric Motion, dan Web2Apk di Tools, serta Downloader di Download.</p>
+<p class="lead">Pakai HD Foto, AM Prem, Lyric Motion, Web2Apk, dan Subdomain di Tools, serta Downloader di Download.</p>
 <div class="tools-search-row"><div class="qsearch tools-qsearch"><input class="tl-i" id="tools-search" type="search" autocomplete="off" placeholder="Search tools…" aria-label="Cari tools"/></div><button class="btn line mini-btn" id="show-favorites" type="button">★ Favorite</button></div>
 <div class="workspace-panels">
   
@@ -107,11 +103,11 @@
 
 <div class="chips">
 <span class="chip ok purple-device-chip"><b>✓</b> Running di device kamu</span>
-<span class="chip"><span class="sub">Total</span> <b>5 tools</b></span>
+<span class="chip"><span class="sub">Total</span> <b>6 tools</b></span>
 </div>
 <ol class="stp"><li><b>1</b>Choose tool</li><li><b>2</b>Input file</li><li><b>3</b>Get result</li></ol>
 <div aria-label="Kategori alat" class="tcat" id="tcat" role="tablist">
-<button aria-selected="false" class="tc" data-g="editor" role="tab" type="button"><b>Tools</b><span>4 tools</span></button>
+<button aria-selected="false" class="tc" data-g="editor" role="tab" type="button"><b>Tools</b><span>5 tools</span></button>
 <button aria-selected="false" class="tc" data-g="download" role="tab" type="button"><b>Download</b><span>1 tool</span></button>
 </div>
 <div aria-label="Alat dalam kategori" class="tsub" hidden id="tsub" role="tablist">
@@ -119,6 +115,7 @@
 <button type="button" class="ts" role="tab" data-t="am-prem" data-g="editor" aria-selected="false"><span aria-hidden="true">✦</span> AM Prem</button>
 <button type="button" class="ts" role="tab" data-t="lyrics" data-g="editor" aria-selected="false"><span aria-hidden="true">♪</span> Lyric Motion</button>
 <button type="button" class="ts" role="tab" data-t="web2apk" data-g="editor" aria-selected="false"><span aria-hidden="true">▣</span> Web2Apk</button>
+<button type="button" class="ts" role="tab" data-t="subdomain" data-g="editor" aria-selected="false"><span aria-hidden="true">◎</span> Subdomain</button>
 <button type="button" class="ts" role="tab" data-t="downloader" data-g="download" aria-selected="false"><span aria-hidden="true">⤓</span> Downloader</button>
 </div>
 <p aria-live="polite" class="hint" id="tool-selection-hint">Pilih category untuk lihat feature list.</p>
@@ -128,6 +125,7 @@
 <button aria-controls="tp-lyrics" aria-selected="false" class="ttab" data-c="2,137,199" data-t="lyrics" id="tt-lyrics" role="tab" tabindex="-1"><span aria-hidden="true" class="logo lg-mini">♪</span><span class="tx">Lyric Motion</span></button>
 <button aria-controls="tp-web2apk" aria-selected="false" class="ttab" data-c="2,137,199" data-t="web2apk" id="tt-web2apk" role="tab" tabindex="-1"><span aria-hidden="true" class="logo lg-mini">▣</span><span class="tx">Web2Apk</span></button>
 <button aria-controls="tp-downloader" aria-selected="false" class="ttab" data-c="2,137,199" data-t="downloader" id="tt-downloader" role="tab" tabindex="-1"><span aria-hidden="true" class="logo lg-mini">⤓</span><span class="tx">Downloader</span></button>
+<button aria-controls="tp-subdomain" aria-selected="false" class="ttab" data-c="2,137,199" data-t="subdomain" id="tt-subdomain" role="tab" tabindex="-1"><span aria-hidden="true" class="logo lg-mini">◎</span><span class="tx">Subdomain</span></button>
 </div>
 <section class="card tl" hidden id="tcard" style="--c:2,137,199">
 <div aria-labelledby="tt-hd" hidden id="tp-hd" role="tabpanel">
@@ -231,6 +229,23 @@
 <p class="tl-note">Data app diproses oleh layanan pihak ketiga. Convert hanya website milikmu atau yang kamu punya izin.</p>
 </div>
 
+<div aria-labelledby="tt-subdomain" hidden id="tp-subdomain" role="tabpanel">
+<div class="head"><span aria-hidden="true" class="logo lg-mini">◎</span><div><h2>Subdomain</h2><div class="sub">Buat alamat nama.resumi.web.id</div></div></div>
+<form id="sd-form">
+<label class="tl-l" for="sd-name">Nama subdomain</label>
+<input class="tl-i" id="sd-name" placeholder="mysite" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="32" required>
+<label class="tl-l" for="sd-type">Tipe record</label>
+<select class="tl-i" id="sd-type"><option value="A">A (alamat IP)</option><option value="CNAME">CNAME (domain)</option></select>
+<label class="tl-l" for="sd-target">Target</label>
+<input class="tl-i" id="sd-target" placeholder="192.0.2.1 atau example.com" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="253" required>
+<label class="tl-l" for="sd-code">Kode akses</label>
+<input class="tl-i" id="sd-code" placeholder="Kode dari admin" autocomplete="off" autocapitalize="none" spellcheck="false" type="password" required>
+<div class="btns"><button class="btn" id="sd-go" type="submit">Create Subdomain</button></div>
+</form>
+<div class="tl-bar det" id="sd-bar" role="progressbar" aria-label="Subdomain progress" aria-valuemin="0" aria-valuemax="100" hidden><i></i></div>
+<p class="tl-m" id="sd-msg" role="status" aria-live="polite"></p>
+<p class="tl-note">Subdomain dipakai untuk bot atau website milikmu. Penipuan dan phishing akan dihapus.</p>
+</div>
 <div aria-labelledby="tt-downloader" hidden id="tp-downloader" role="tabpanel">
 <div class="head"><span aria-hidden="true" class="logo lg-mini">⤓</span><div><h2>Downloader</h2><div class="sub">Download video dan audio dari social media</div></div></div>
 <form id="dl-form">
@@ -274,6 +289,6 @@
   <script src="https://cdn.jsdelivr.net/npm/vanta@0.5.24/dist/vanta.net.min.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/rough-notation@0.5.1/lib/rough-notation.iife.js" defer></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/lottie-web/5.12.2/lottie.min.js" defer></script>
-  <script src="app.js?v=skyice30" defer></script>
+  <script src="app.js?v=skyice33" defer></script>
 </body>
 </html>

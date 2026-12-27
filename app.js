@@ -280,7 +280,7 @@ function showLast(){}
 function rec(o){try{localStorage.setItem('zp-last',JSON.stringify(o))}catch(e){}showLast()}
 $('ttabs').addEventListener('click',function(e){var t=e.target.closest('.ttab');if(t)rec({h:'#tools',t:t.id,n:t.querySelector('.tx').textContent})});
  /* pencarian cepat */
-var IT=[['Telegram','telegram kontak sosial media','#profile'],['HD Foto','foto upscale resolusi','#tools','tt-hd'],['AM Prem','alight motion premium am prem','#tools','tt-am-prem'],['Lyric Motion','lirik lagu video lyric motion','#tools','tt-lyrics'],['Web2Apk','web to apk convert website android','#tools','tt-web2apk'],['Downloader','download video audio tiktok social media','#tools','tt-downloader']].map(function(a){return{n:a[0],k:a[1],h:a[2],t:a[3]||0,m:a[4]||0,sc:a[5]||0}});
+var IT=[['Telegram','telegram kontak sosial media','#profile'],['HD Foto','foto upscale resolusi','#tools','tt-hd'],['AM Prem','alight motion premium am prem','#tools','tt-am-prem'],['Lyric Motion','lirik lagu video lyric motion','#tools','tt-lyrics'],['Web2Apk','web to apk convert website android','#tools','tt-web2apk'],['Downloader','download video audio tiktok social media','#tools','tt-downloader'],['Subdomain','domain subdomain subdo dns bot website','#tools','tt-subdomain']].map(function(a){return{n:a[0],k:a[1],h:a[2],t:a[3]||0,m:a[4]||0,sc:a[5]||0}});
 var qs=$('qs'),qr=$('qr');
 function find(){var q=qs.value.trim().toLowerCase();qr.textContent='';if(!q)return[];var r=IT.filter(function(i){return (i.n+' '+i.k).toLowerCase().indexOf(q)>-1}).slice(0,6);r.forEach(function(i){var b=document.createElement('button');b.type='button';b.textContent=i.n;b.onclick=function(){qs.value='';qr.textContent='';go(i)};qr.appendChild(b)});return r}
 qs.oninput=find;qs.onkeydown=function(e){if(e.key==='Enter'){var r=find();if(r[0]){go(r[0]);qs.value='';qr.textContent=''}}};
@@ -383,18 +383,27 @@ d.addEventListener('pointerout',function(e){var c=e.target.closest&&e.target.clo
 (function(){
  var cat=document.getElementById('tcat'),sub=document.getElementById('tsub'),card=document.getElementById('tcard'),hint=document.getElementById('tool-selection-hint');
  if(!cat||!sub||!card)return;
- var featureNames={hd:'HD Foto','am-prem':'AM Prem',lyrics:'Lyric Motion',web2apk:'Web2Apk',downloader:'Downloader'};
- var openGroup=null;
- function setGroup(group){openGroup=group;
+ var featureNames={hd:'HD Foto','am-prem':'AM Prem',lyrics:'Lyric Motion',web2apk:'Web2Apk',downloader:'Downloader',subdomain:'Subdomain'};
+ var openGroup=null,closeTimer=0,wanted=null,fade=null;
+ function setGroup(group){openGroup=wanted=group;clearTimeout(closeTimer);sub.classList.remove('closing');if(fade){fade.cancel();fade=null}
   cat.querySelectorAll('.tc').forEach(function(b){b.setAttribute('aria-selected',String(b.dataset.g===group));b.setAttribute('aria-expanded',String(b.dataset.g===group));});
   sub.querySelectorAll('.ts').forEach(function(b){b.hidden=b.dataset.g!==group;});
   sub.hidden=!group; sub.style.display=group?'flex':'none';
   if(!group)sub.classList.remove('peek');
  }
  function chooseCategory(group){
-  var next=openGroup===group?null:group;
-  setGroup(next);card.hidden=true;
-  sub.querySelectorAll('.ts').forEach(function(b){b.setAttribute('aria-selected','false');});
+  var next=wanted===group?null:group;wanted=next;clearTimeout(closeTimer);
+  function finish(){setGroup(next);card.hidden=true;
+   sub.querySelectorAll('.ts').forEach(function(b){b.setAttribute('aria-selected','false');});}
+  var still=matchMedia('(prefers-reduced-motion: reduce)').matches||document.documentElement.classList.contains('zp-reduced-motion');
+  if(openGroup&&next===openGroup){setGroup(next)}
+  else if(openGroup&&!still){
+   /* tutup: kebalikan dari animasi buka */
+   cat.querySelectorAll('.tc').forEach(function(b){b.setAttribute('aria-selected',String(b.dataset.g===next));b.setAttribute('aria-expanded',String(b.dataset.g===next));});
+   sub.classList.add('closing');
+   if(!card.hidden&&!fade)fade=card.animate([{opacity:1,translate:'0 0',scale:1},{opacity:0,translate:'0 -10px',scale:.96}],{duration:420,easing:'cubic-bezier(.64,0,.78,0)',fill:'forwards'});
+   closeTimer=setTimeout(finish,570)}
+  else finish();
   if(hint)hint.textContent=next?'Category dipilih. Pilih salah satu feature.':'Pilih category untuk lihat feature list.';
  }
  function openFeature(id){
@@ -461,7 +470,7 @@ document.addEventListener('click',function(e){if(e.target.closest('.ttab,.tc,.ts
   'use strict';
   var $=function(id){return document.getElementById(id)};
   var tabs=[].slice.call(document.querySelectorAll('.ttab'));
-  var labels={ 'tt-hd':'HD Foto','tt-am-prem':'AM Prem','tt-lyrics':'Lyric Motion','tt-web2apk':'Web2Apk','tt-downloader':'Downloader' };
+  var labels={ 'tt-hd':'HD Foto','tt-am-prem':'AM Prem','tt-lyrics':'Lyric Motion','tt-web2apk':'Web2Apk','tt-downloader':'Downloader','tt-subdomain':'Subdomain' };
   var keys={uses:'zp-uses-v1',downloads:'zp-downloads-v1',recent:'zp-recent-v1',history:'zp-download-history-v1',favorites:'zp-favorites-v1'};
   function read(key,fallback){try{return JSON.parse(localStorage.getItem(key))??fallback}catch(e){return fallback}}
   function write(key,value){try{localStorage.setItem(key,JSON.stringify(value))}catch(e){}}
@@ -741,5 +750,48 @@ form.addEventListener('submit',async function(ev){
   clearTimeout(later);prog(100,'Done. Pilih format untuk download.');$('dl-msg').className='tl-m okk';$('dl-res').hidden=false;
  }catch(e){$('dl-bar').hidden=true;say(e.server?e.message:'Tidak bisa menghubungi server. Coba lagi.','err')}
  finally{clearTimeout(later);btn.disabled=false;btn.textContent='Get Media'}
+});
+})();
+
+/* Help Center: buka dan tutup dengan animasi */
+(function(){
+var ease='cubic-bezier(.22,1,.36,1)';
+document.querySelectorAll('#v-profile details').forEach(function(d){
+ var sum=d.querySelector('summary'),body=sum.nextElementSibling,anim=null,fade=null,opening=d.open;
+ sum.addEventListener('click',function(e){
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches||document.documentElement.classList.contains('zp-reduced-motion'))return;
+  e.preventDefault();
+  var from=d.offsetHeight;                       /* tinggi saat ini, termasuk bila sedang bergerak */
+  opening=anim?!opening:!d.open;
+  if(anim)anim.cancel();if(fade)fade.cancel();
+  d.open=true;d.classList.toggle('closing',!opening);
+  var full=d.offsetHeight;d.open=false;var shut=d.offsetHeight;d.open=true;
+  d.style.overflow='hidden';
+  anim=d.animate([{height:from+'px'},{height:(opening?full:shut)+'px'}],{duration:420,easing:ease,fill:'forwards'});
+  var seen={opacity:1,translate:'0 0'},gone={opacity:0,translate:'0 -8px'};
+  fade=body.animate(opening?[gone,seen]:[seen,gone],{duration:420,easing:ease,fill:'forwards'});
+  anim.onfinish=function(){d.open=opening;d.classList.remove('closing');d.style.overflow='';anim.cancel();fade.cancel();anim=fade=null};
+ });
+});
+})();
+
+/* Subdomain */
+(function(){
+var $=function(i){return document.getElementById(i)},form=$('sd-form');if(!form)return;
+function say(t,c){$('sd-msg').textContent=t;$('sd-msg').className='tl-m'+(c?' '+c:'')}
+function prog(p,t){$('sd-bar').hidden=false;$('sd-bar').style.setProperty('--w',p+'%');$('sd-bar').setAttribute('aria-valuenow',p);say(t)}
+form.addEventListener('submit',async function(ev){
+ ev.preventDefault();var btn=$('sd-go');
+ var body={name:$('sd-name').value.trim(),type:$('sd-type').value,target:$('sd-target').value.trim(),code:$('sd-code').value};
+ if(!body.name||!body.target||!body.code)return say('Isi semua kolom.','err');
+ btn.disabled=true;btn.textContent='Processing…';prog(25,'Mengecek nama…');
+ var later=setTimeout(function(){prog(70,'Membuat record DNS…')},800);
+ try{
+  var res=await fetch('/.netlify/functions/subdomain',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal:AbortSignal.timeout(25000)});
+  var data=await res.json().catch(function(){return null});
+  if(!res.ok||!data||!data.success)throw new Error((data&&data.message)||'Function belum ter-deploy.');
+  clearTimeout(later);prog(100,'Done. '+data.domain+' → '+data.target);$('sd-msg').className='tl-m okk';
+ }catch(e){clearTimeout(later);$('sd-bar').hidden=true;say(e.name==='TimeoutError'||e.name==='TypeError'?'Tidak bisa menghubungi server. Coba lagi.':e.message,'err')}
+ finally{btn.disabled=false;btn.textContent='Create Subdomain'}
 });
 })();
