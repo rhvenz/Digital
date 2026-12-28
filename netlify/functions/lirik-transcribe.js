@@ -1,0 +1,115 @@
+// Ekstrak lirik & timestamp dari potongan audio menggunakan Gemini API.
+const DEFAULT_MODEL = 'gemini-2.5-flash';
+
+exports.handler = async function (event) {
+  const reply = (statusCode, body) => ({
+    statusCode,
+    headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' },
+    body: JSON.stringify(body)
+  });
+
+  if (event.httpMethod !== 'POST') {
+    return reply(405, { success: false, message: 'Gunakan metode POST.' });
+  }
+
+  const apiKey = process.env.GEMINI_API_KEY;
+  if (!apiKey) {
+    return reply(503, {
+      success: false,
+      message: 'GEMINI_API_KEY belum diset di environment Netlify. Tambahkan key dulu untuk ekstrak lirik otomatis.'
+    });
+  }
+
+  let payload;
+  try {
+    payload = JSON.parse(event.body || '{}');
+  } catch (_) {
+    return reply(400, { success: false, message: 'Body JSON tidak valid.' });
+  }
+
+  const { audioBase64 = '', mimeType = 'audio/wav', duration = 20 } = payload;
+  if (!audioBase64 || typeof audioBase64 !== 'string') {
+    return reply(400, { success: false, message: 'Data audio kosong.' });
+  }
+  if (audioBase64.length > 5_200_000) {
+    return reply(413, { success: false, message: 'Potongan audio terlalu besar. Pilih durasi 15–20 detik.' });
+  }
+  const safeDur = Math.max(1, Math.min(60, Number(duration) || 20));
+  const model = process.env.GEMINI_MODEL || DEFAULT_MODEL;
+  const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+
+  const prompt = [
+    `Transkripsikan lirik lagu yang dinyanyikan pada audio berdurasi ${safeDur.toFixed(1)} detik ini.`,
+    'Aturan:',
+    '- Pertahankan bahasa asli lirik (Indonesia, Inggris, Jawa, Jepang, Korea, dll). Jangan terjemahkan.',
+    '- Bagi per frasa pendek yang enak dibaca di video vertikal 9:16 (3-7 kata per baris).',
+    '- Isi t0 dan t1 (detik relatif dari 0.0 sampai ' + safeDur.toFixed(1) + ') sesuai momen vokal terdengar.',
+    '- Isi field "code" dengan 1 baris TypeScript/JS pendek bergaya IDE yang memasukkan teks lirik secara natural (mis. const feel = "teks"; atau lyric.emit("teks"); atau return vibe.sync("teks");).',
+    '- Jika bagian ini murni instrumental tanpa vokal, kembalikan array kosong [].'
+  ].join('\n');
+
+  const body = {
+    contents: [{
+      role: 'user',
+      parts: [
+        { inline_data: { mime_type: mimeType, data: audioBase64 } },
+        { text: prompt }
+      ]
+    }],
+    generationConfig: {
+      temperature: 0.1,
+      responseMimeType: 'application/json',
+      responseSchema: {
+        type: 'OBJECT',
+        properties: {
+          lines: {
+            type: 'ARRAY',
+            items: {
+              type: 'OBJECT',
+              properties: {
+                t0: { type: 'NUMBER' },
+                t1: { type: 'NUMBER' },
+                text: { type: 'STRING' },
+                code: { type: 'STRING' }
+              },
+              required: ['t0', 't1', 'text', 'code']
+            }
+          }
+        },
+        required: ['lines']
+      }
+    }
+  };
+
+  try {
+    const res = await fetch(endpoint, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+      signal: AbortSignal.timeout(50000)
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      const errMsg = (data && data.error && data.error.message) || 'Gagal menghubungi Gemini API.';
+      return reply(res.status, { success: false, message: errMsg });
+    }
+    const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || '{}';
+    const parsed = JSON.parse(rawText);
+    const lines = Array.isArray(parsed.lines) ? parsed.lines
+      .filter((l) => l && typeof l.text === 'string' && l.text.trim())
+      .map((l) => {
+        const t0 = Math.max(0, Math.min(safeDur - 0.3, Number(l.t0) || 0));
+        const t1 = Math.max(t0 + 0.35, Math.min(safeDur, Number(l.t1) || t0 + 1.5));
+        const text = l.text.trim();
+        const code = (typeof l.code === 'string' && l.code.trim()) ? l.code.trim() : `lyric.emit("${text.replace(/"/g, '\\"')}");`;
+        return { t0, t1, text, code };
+      }) : [];
+
+    return reply(200, { success: true, model, lines });
+  } catch (err) {
+    return reply(504, {
+      success: false,
+      message: err.name === 'TimeoutError' ? 'Transkripsi terlalu lama. Coba potongan 15 detik.' : 'Gagal memproses audio di server.'
+    });
+  }
+};

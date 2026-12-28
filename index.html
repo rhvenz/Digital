@@ -27,7 +27,7 @@
 <script>try{var zt=localStorage.getItem('rt-theme');if(!zt)zt=matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light';document.documentElement.dataset.theme=zt;if(localStorage.getItem('zp-reduced-motion')==='1'||matchMedia('(prefers-reduced-motion:reduce)').matches)document.documentElement.classList.add('zp-reduced-motion')}catch(e){}</script>
 <script>try{if(!sessionStorage.getItem('np-intro')&&!matchMedia('(prefers-reduced-motion:reduce)').matches)document.documentElement.classList.add('wi')}catch(e){}</script>
 
-  <link rel="stylesheet" href="styles.css?v=skyice39"/>
+  <link rel="stylesheet" href="styles.css?v=skyice41"/>
 </head>
 <body>
 <div id="ld" role="status" aria-live="polite"><i class="ld-logo" aria-hidden="true"><img src="icon.svg?v=3" alt="" width="40" height="40"></i><p id="ld-t">Membaca data…</p><span class="ld-bar" aria-hidden="true"><b></b></span></div>
@@ -209,20 +209,57 @@
 <div aria-labelledby="tt-lirik" hidden id="tp-lirik" role="tabpanel">
 <div class="head"><span aria-hidden="true" class="logo lg-mini">⌨</span><div><h2>Lirik Coding</h2><div class="sub">Video lirik 9:16 bergaya VS Code</div></div></div>
 <form id="lc-form">
-<label class="tl-l" for="lc-audio">File audio</label><input class="tl-i" id="lc-audio" type="file" accept="audio/*,video/mp4" required>
-<label class="tl-l" for="lc-title">Nama tab editor</label><input class="tl-i" id="lc-title" value="lyric.ts" maxlength="16">
-<label class="tl-l" for="lc-theme">Tema</label><select class="tl-i" id="lc-theme"><option value="neon_disco">Neon Disko</option><option value="vscode_clean">VS Code Clean</option><option value="cyber_violet">Cyber Violet</option></select>
-<label class="tl-l" for="lc-fps">Frame rate</label><select class="tl-i" id="lc-fps"><option value="24">24 fps</option><option value="30">30 fps</option></select>
-<label class="tgl"><input type="checkbox" id="lc-jj" checked><i></i><span>Jedag-jedug</span></label><label class="tgl"><input type="checkbox" id="lc-disco" checked><i></i><span>Lampu disko</span></label><label class="tgl"><input type="checkbox" id="lc-chrom" checked><i></i><span>RGB split</span></label><label class="tgl"><input type="checkbox" id="lc-dof" checked><i></i><span>Blur bokeh</span></label>
-<label class="tl-l" for="lc-lyrics">Lirik</label><textarea class="tl-i" id="lc-lyrics" rows="6" maxlength="5000" placeholder="0.5-3.8 | baris pertama"></textarea>
-<p class="tl-m">Satu baris per kalimat. Atur waktu dengan format mulai-selesai | teks.</p>
+<div class="lc-head-row"><span class="tl-l">1. Tema</span><button type="button" class="lc-mini-btn" id="lc-theme-rand">Acak tema</button></div>
+<input type="hidden" id="lc-theme" value="neon_disco">
+<div class="lc-themes" id="lc-theme-grid" role="group" aria-label="Pilih tema editor"></div>
+
+<div class="lc-head-row"><span class="tl-l">Efek animasi</span><button type="button" class="lc-mini-btn" id="lc-eff-all">Semua aktif</button></div>
+<div class="lc-effs">
+<label class="tgl"><input type="checkbox" id="lc-jj" checked><i></i><span>Jedag-jedug</span></label>
+<label class="tgl"><input type="checkbox" id="lc-disco" checked><i></i><span>Lampu disko</span></label>
+<label class="tgl"><input type="checkbox" id="lc-orbs" checked><i></i><span>Orb bokeh</span></label>
+<label class="tgl"><input type="checkbox" id="lc-chrom" checked><i></i><span>RGB split</span></label>
+<label class="tgl"><input type="checkbox" id="lc-dof" checked><i></i><span>Blur DOF</span></label>
+<label class="tgl"><input type="checkbox" id="lc-pop" checked><i></i><span>Pop-up &amp; partikel</span></label>
+<label class="tgl"><input type="checkbox" id="lc-ide" checked><i></i><span>Popup &amp; diagnostik</span></label>
+<label class="tgl"><input type="checkbox" id="lc-term" checked><i></i><span>Terminal akhir</span></label>
+</div>
+
+<label class="tl-l" for="lc-audio">2. File MP4 / MP3</label>
+<input class="tl-i" id="lc-audio" type="file" accept="audio/*,video/mp4,.mp3,.m4a,.wav,.mp4" required>
+<div class="lc-preview" id="lc-prev-wrap" hidden>
+<video id="lc-prev-vid" controls playsinline hidden></video>
+<audio id="lc-prev-aud" controls hidden></audio>
+<p class="lc-meta" id="lc-audio-meta"></p>
+<div class="lc-head-row"><span class="tl-l">Pilih bagian beat</span><select class="lc-mini-btn" id="lc-win-len" aria-label="Durasi potongan"><option value="15">15 dtk</option><option value="20" selected>20 dtk</option><option value="30">30 dtk</option></select></div>
+<div class="lc-beats" id="lc-beat-list" role="group" aria-label="Rekomendasi beat terbaik"></div>
+<div class="lc-range-row">
+<div><label class="tl-l" for="lc-start">Mulai (mm:ss)</label><input class="tl-i" id="lc-start" value="00:00" inputmode="text" placeholder="00:00"></div>
+<div><label class="tl-l" for="lc-end">Selesai (mm:ss)</label><input class="tl-i" id="lc-end" value="00:20" inputmode="text" placeholder="00:20"></div>
+<button type="button" class="lc-mini-btn" id="lc-play-seg">Putar bagian</button>
+</div>
+</div>
+
+<div class="row2">
+<div><label class="tl-l" for="lc-title">3. Nama tab</label><input class="tl-i" id="lc-title" value="lyric.ts" maxlength="16"></div>
+<div><label class="tl-l" for="lc-fps">Frame rate</label><select class="tl-i" id="lc-fps"><option value="24">24 fps</option><option value="30" selected>30 fps</option></select></div>
+</div>
+<div class="lc-head-row"><span class="tl-l">Lirik otomatis</span><button type="button" class="lc-mini-btn" id="lc-extract" disabled>Ekstrak lirik</button></div>
+<p class="tl-m" id="lc-ext-status">Saat kamu tekan Buat Video, lirik otomatis diekstrak dari bagian beat terpilih.</p>
+<details id="lc-manual-wrap" style="margin-top:10px">
+<summary class="lc-mini-btn" style="display:inline-flex;align-items:center;list-style:none">Lihat / edit lirik (opsional)</summary>
+<div style="margin-top:8px">
+<div class="lc-head-row" style="margin-top:4px"><label class="tl-l" for="lc-lyrics">Hasil lirik (detik relatif)</label><button type="button" class="lc-mini-btn" id="lc-auto-sync" disabled>Cocokkan vokal</button></div>
+<textarea class="tl-i" id="lc-lyrics" rows="5" maxlength="5000" placeholder="Otomatis terisi dari MP4/MP3, tidak wajib diisi manual."></textarea>
+</div>
+</details>
 <div class="btns"><button class="btn" id="lc-go" type="submit">Buat Video</button></div>
 </form>
 <div class="tl-bar det" id="lc-bar" role="progressbar" aria-label="Progres render" aria-valuemin="0" aria-valuemax="100" hidden><i></i></div>
 <p class="tl-m" id="lc-msg" role="status" aria-live="polite"></p>
 <div id="lc-res" hidden><video id="lc-video" controls playsinline style="width:100%;max-height:70vh;border-radius:16px"></video>
 <div class="btns"><a class="btn" id="lc-dl">Download Video</a></div></div>
-<p class="tl-note">Video dibuat di device kamu, tanpa upload. Lama render sama dengan durasi audio.</p>
+<p class="tl-note">Video dibuat di device kamu, tanpa upload. Lama render sesuai durasi bagian yang dipilih.</p>
 </div>
 <div aria-labelledby="tt-web2apk" hidden id="tp-web2apk" role="tabpanel">
 <div class="head"><span aria-hidden="true" class="logo lg-mini">▣</span><div><h2>Web2Apk</h2><div class="sub">Convert website jadi APK Android</div></div></div>
@@ -307,7 +344,7 @@
   <script src="https://cdn.jsdelivr.net/npm/vanta@0.5.24/dist/vanta.net.min.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/rough-notation@0.5.1/lib/rough-notation.iife.js" defer></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/lottie-web/5.12.2/lottie.min.js" defer></script>
-  <script src="app.js?v=skyice39" defer></script>
-  <script src="lirik.js?v=skyice39" defer></script>
+  <script src="app.js?v=skyice41" defer></script>
+  <script src="lirik.js?v=skyice41" defer></script>
 </body>
 </html>
