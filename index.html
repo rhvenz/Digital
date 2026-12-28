@@ -27,7 +27,7 @@
 <script>try{var zt=localStorage.getItem('rt-theme');if(!zt)zt=matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light';document.documentElement.dataset.theme=zt;if(localStorage.getItem('zp-reduced-motion')==='1'||matchMedia('(prefers-reduced-motion:reduce)').matches)document.documentElement.classList.add('zp-reduced-motion')}catch(e){}</script>
 <script>try{if(!sessionStorage.getItem('np-intro')&&!matchMedia('(prefers-reduced-motion:reduce)').matches)document.documentElement.classList.add('wi')}catch(e){}</script>
 
-  <link rel="stylesheet" href="styles.css?v=skyice38"/>
+  <link rel="stylesheet" href="styles.css?v=skyice39"/>
 </head>
 <body>
 <div id="ld" role="status" aria-live="polite"><i class="ld-logo" aria-hidden="true"><img src="icon.svg?v=3" alt="" width="40" height="40"></i><p id="ld-t">Membaca data…</p><span class="ld-bar" aria-hidden="true"><b></b></span></div>
@@ -60,7 +60,7 @@
 </div></div>
 <div class="feat">
 <a class="card home-support-card" href="#profile" style="--c:51,176,234"><div class="lrow"><span aria-hidden="true" class="logo lg-support"></span></div><h3>Support</h3><p>Guide dan bantuan via Telegram.</p><span class="go">Open support</span></a>
-<a class="card home-tools-card" href="#tools" style="--c:40,161,217"><div class="lrow"><span aria-hidden="true" class="logo lg-tools"></span></div><h3>Tools</h3><p>HD Foto, AM Prem, Lyric Motion, Web2Apk, Downloader, dan Subdomain.</p><span class="go">Open tools</span></a>
+<a class="card home-tools-card" href="#tools" style="--c:40,161,217"><div class="lrow"><span aria-hidden="true" class="logo lg-tools"></span></div><h3>Tools</h3><p>HD Foto, AM Prem, Lyric Motion, Lirik Coding, Web2Apk, Downloader, dan Subdomain.</p><span class="go">Open tools</span></a>
 
 </div>
 <section class="dashboard-panel" aria-label="Ringkasan penggunaan">
@@ -94,7 +94,7 @@
 </section>
 <section class="view" hidden="" id="v-tools">
 <h1>Tools</h1>
-<p class="lead">Pakai HD Foto, AM Prem, Lyric Motion, Web2Apk, dan Subdomain di Tools, serta Downloader di Download.</p>
+<p class="lead">Pakai HD Foto, AM Prem, Lyric Motion, Lirik Coding, Web2Apk, dan Subdomain di Tools, serta Downloader di Download.</p>
 <div class="tools-search-row"><div class="qsearch tools-qsearch"><input class="tl-i" id="tools-search" type="search" autocomplete="off" placeholder="Search tools…" aria-label="Cari tools"/></div><button class="btn line mini-btn" id="show-favorites" type="button">★ Favorite</button></div>
 <div class="workspace-panels">
   
@@ -103,17 +103,18 @@
 
 <div class="chips">
 <span class="chip ok purple-device-chip"><b>✓</b> Running di device kamu</span>
-<span class="chip"><span class="sub">Total</span> <b>6 tools</b></span>
+<span class="chip"><span class="sub">Total</span> <b>7 tools</b></span>
 </div>
 <ol class="stp"><li><b>1</b>Choose tool</li><li><b>2</b>Input file</li><li><b>3</b>Get result</li></ol>
 <div aria-label="Kategori alat" class="tcat" id="tcat" role="tablist">
-<button aria-selected="false" class="tc" data-g="editor" role="tab" type="button"><b>Tools</b><span>5 tools</span></button>
+<button aria-selected="false" class="tc" data-g="editor" role="tab" type="button"><b>Tools</b><span>6 tools</span></button>
 <button aria-selected="false" class="tc" data-g="download" role="tab" type="button"><b>Download</b><span>1 tool</span></button>
 </div>
 <div aria-label="Alat dalam kategori" class="tsub" hidden id="tsub" role="tablist">
 <button type="button" class="ts" role="tab" data-t="hd" data-g="editor" aria-selected="false"><span aria-hidden="true">▧</span> HD Foto</button>
 <button type="button" class="ts" role="tab" data-t="am-prem" data-g="editor" aria-selected="false"><span aria-hidden="true">✦</span> AM Prem</button>
 <button type="button" class="ts" role="tab" data-t="lyrics" data-g="editor" aria-selected="false"><span aria-hidden="true">♪</span> Lyric Motion</button>
+<button type="button" class="ts" role="tab" data-t="lirik" data-g="editor" aria-selected="false"><span aria-hidden="true">⌨</span> Lirik Coding</button>
 <button type="button" class="ts" role="tab" data-t="web2apk" data-g="editor" aria-selected="false"><span aria-hidden="true">▣</span> Web2Apk</button>
 <button type="button" class="ts" role="tab" data-t="subdomain" data-g="editor" aria-selected="false"><span aria-hidden="true">◎</span> Subdomain</button>
 <button type="button" class="ts" role="tab" data-t="downloader" data-g="download" aria-selected="false"><span aria-hidden="true">⤓</span> Downloader</button>
@@ -123,6 +124,7 @@
 <button aria-controls="tp-hd" aria-selected="true" class="ttab" data-c="2,137,199" data-t="hd" id="tt-hd" role="tab"><span aria-hidden="true" class="logo lg-hd"></span><span class="tx">HD Foto</span></button>
 <button aria-controls="tp-am-prem" aria-selected="false" class="ttab" data-c="20,112,155" data-t="am-prem" id="tt-am-prem" role="tab" tabindex="-1"><span aria-hidden="true" class="logo lg-mini">✦</span><span class="tx">AM Prem</span></button>
 <button aria-controls="tp-lyrics" aria-selected="false" class="ttab" data-c="2,137,199" data-t="lyrics" id="tt-lyrics" role="tab" tabindex="-1"><span aria-hidden="true" class="logo lg-mini">♪</span><span class="tx">Lyric Motion</span></button>
+<button aria-controls="tp-lirik" aria-selected="false" class="ttab" data-c="2,137,199" data-t="lirik" id="tt-lirik" role="tab" tabindex="-1"><span aria-hidden="true" class="logo lg-mini">⌨</span><span class="tx">Lirik Coding</span></button>
 <button aria-controls="tp-web2apk" aria-selected="false" class="ttab" data-c="2,137,199" data-t="web2apk" id="tt-web2apk" role="tab" tabindex="-1"><span aria-hidden="true" class="logo lg-mini">▣</span><span class="tx">Web2Apk</span></button>
 <button aria-controls="tp-downloader" aria-selected="false" class="ttab" data-c="2,137,199" data-t="downloader" id="tt-downloader" role="tab" tabindex="-1"><span aria-hidden="true" class="logo lg-mini">⤓</span><span class="tx">Downloader</span></button>
 <button aria-controls="tp-subdomain" aria-selected="false" class="ttab" data-c="2,137,199" data-t="subdomain" id="tt-subdomain" role="tab" tabindex="-1"><span aria-hidden="true" class="logo lg-mini">◎</span><span class="tx">Subdomain</span></button>
@@ -204,6 +206,24 @@
 <p class="tl-note">Judul lagu diproses oleh layanan pihak ketiga. Proses bisa memakan beberapa menit.</p>
 </div>
 
+<div aria-labelledby="tt-lirik" hidden id="tp-lirik" role="tabpanel">
+<div class="head"><span aria-hidden="true" class="logo lg-mini">⌨</span><div><h2>Lirik Coding</h2><div class="sub">Video lirik 9:16 bergaya VS Code</div></div></div>
+<form id="lc-form">
+<label class="tl-l" for="lc-audio">File audio</label><input class="tl-i" id="lc-audio" type="file" accept="audio/*,video/mp4" required>
+<label class="tl-l" for="lc-title">Nama tab editor</label><input class="tl-i" id="lc-title" value="lyric.ts" maxlength="16">
+<label class="tl-l" for="lc-theme">Tema</label><select class="tl-i" id="lc-theme"><option value="neon_disco">Neon Disko</option><option value="vscode_clean">VS Code Clean</option><option value="cyber_violet">Cyber Violet</option></select>
+<label class="tl-l" for="lc-fps">Frame rate</label><select class="tl-i" id="lc-fps"><option value="24">24 fps</option><option value="30">30 fps</option></select>
+<label class="tgl"><input type="checkbox" id="lc-jj" checked><i></i><span>Jedag-jedug</span></label><label class="tgl"><input type="checkbox" id="lc-disco" checked><i></i><span>Lampu disko</span></label><label class="tgl"><input type="checkbox" id="lc-chrom" checked><i></i><span>RGB split</span></label><label class="tgl"><input type="checkbox" id="lc-dof" checked><i></i><span>Blur bokeh</span></label>
+<label class="tl-l" for="lc-lyrics">Lirik</label><textarea class="tl-i" id="lc-lyrics" rows="6" maxlength="5000" placeholder="0.5-3.8 | baris pertama"></textarea>
+<p class="tl-m">Satu baris per kalimat. Atur waktu dengan format mulai-selesai | teks.</p>
+<div class="btns"><button class="btn" id="lc-go" type="submit">Buat Video</button></div>
+</form>
+<div class="tl-bar det" id="lc-bar" role="progressbar" aria-label="Progres render" aria-valuemin="0" aria-valuemax="100" hidden><i></i></div>
+<p class="tl-m" id="lc-msg" role="status" aria-live="polite"></p>
+<div id="lc-res" hidden><video id="lc-video" controls playsinline style="width:100%;max-height:70vh;border-radius:16px"></video>
+<div class="btns"><a class="btn" id="lc-dl">Download Video</a></div></div>
+<p class="tl-note">Video dibuat di device kamu, tanpa upload. Lama render sama dengan durasi audio.</p>
+</div>
 <div aria-labelledby="tt-web2apk" hidden id="tp-web2apk" role="tabpanel">
 <div class="head"><span aria-hidden="true" class="logo lg-mini">▣</span><div><h2>Web2Apk</h2><div class="sub">Convert website jadi APK Android</div></div></div>
 <form id="wa-form">
@@ -287,6 +307,7 @@
   <script src="https://cdn.jsdelivr.net/npm/vanta@0.5.24/dist/vanta.net.min.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/rough-notation@0.5.1/lib/rough-notation.iife.js" defer></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/lottie-web/5.12.2/lottie.min.js" defer></script>
-  <script src="app.js?v=skyice38" defer></script>
+  <script src="app.js?v=skyice39" defer></script>
+  <script src="lirik.js?v=skyice39" defer></script>
 </body>
 </html>

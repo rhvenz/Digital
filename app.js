@@ -280,7 +280,7 @@ function showLast(){}
 function rec(o){try{localStorage.setItem('zp-last',JSON.stringify(o))}catch(e){}showLast()}
 $('ttabs').addEventListener('click',function(e){var t=e.target.closest('.ttab');if(t)rec({h:'#tools',t:t.id,n:t.querySelector('.tx').textContent})});
  /* pencarian cepat */
-var IT=[['Telegram','telegram kontak sosial media','#profile'],['HD Foto','foto upscale resolusi','#tools','tt-hd'],['AM Prem','alight motion premium am prem','#tools','tt-am-prem'],['Lyric Motion','lirik lagu video lyric motion','#tools','tt-lyrics'],['Web2Apk','web to apk convert website android','#tools','tt-web2apk'],['Downloader','download video audio tiktok social media','#tools','tt-downloader'],['Subdomain','domain subdomain subdo dns bot website','#tools','tt-subdomain']].map(function(a){return{n:a[0],k:a[1],h:a[2],t:a[3]||0,m:a[4]||0,sc:a[5]||0}});
+var IT=[['Telegram','telegram kontak sosial media','#profile'],['HD Foto','foto upscale resolusi','#tools','tt-hd'],['AM Prem','alight motion premium am prem','#tools','tt-am-prem'],['Lyric Motion','lirik lagu video lyric motion','#tools','tt-lyrics'],['Lirik Coding','lirik coding video vscode','#tools','tt-lirik'],['Web2Apk','web to apk convert website android','#tools','tt-web2apk'],['Downloader','download video audio tiktok social media','#tools','tt-downloader'],['Subdomain','domain subdomain subdo dns bot website','#tools','tt-subdomain']].map(function(a){return{n:a[0],k:a[1],h:a[2],t:a[3]||0,m:a[4]||0,sc:a[5]||0}});
 var qs=$('qs'),qr=$('qr');
 function find(){var q=qs.value.trim().toLowerCase();qr.textContent='';if(!q)return[];var r=IT.filter(function(i){return (i.n+' '+i.k).toLowerCase().indexOf(q)>-1}).slice(0,6);r.forEach(function(i){var b=document.createElement('button');b.type='button';b.textContent=i.n;b.onclick=function(){qs.value='';qr.textContent='';go(i)};qr.appendChild(b)});return r}
 qs.oninput=find;qs.onkeydown=function(e){if(e.key==='Enter'){var r=find();if(r[0]){go(r[0]);qs.value='';qr.textContent=''}}};
@@ -387,7 +387,7 @@ d.addEventListener('pointerout',function(e){var c=e.target.closest&&e.target.clo
 (function(){
  var cat=document.getElementById('tcat'),sub=document.getElementById('tsub'),card=document.getElementById('tcard'),hint=document.getElementById('tool-selection-hint');
  if(!cat||!sub||!card)return;
- var featureNames={hd:'HD Foto','am-prem':'AM Prem',lyrics:'Lyric Motion',web2apk:'Web2Apk',downloader:'Downloader',subdomain:'Subdomain'};
+ var featureNames={hd:'HD Foto','am-prem':'AM Prem',lyrics:'Lyric Motion',lirik:'Lirik Coding',web2apk:'Web2Apk',downloader:'Downloader',subdomain:'Subdomain'};
  var openGroup=null,closeTimer=0,wanted=null,fade=null;
  function setGroup(group){openGroup=wanted=group;clearTimeout(closeTimer);sub.classList.remove('closing');if(fade){fade.cancel();fade=null}
   cat.querySelectorAll('.tc').forEach(function(b){b.setAttribute('aria-selected',String(b.dataset.g===group));b.setAttribute('aria-expanded',String(b.dataset.g===group));});
@@ -474,7 +474,7 @@ document.addEventListener('click',function(e){if(e.target.closest('.ttab,.tc,.ts
   'use strict';
   var $=function(id){return document.getElementById(id)};
   var tabs=[].slice.call(document.querySelectorAll('.ttab'));
-  var labels={ 'tt-hd':'HD Foto','tt-am-prem':'AM Prem','tt-lyrics':'Lyric Motion','tt-web2apk':'Web2Apk','tt-downloader':'Downloader','tt-subdomain':'Subdomain' };
+  var labels={ 'tt-hd':'HD Foto','tt-am-prem':'AM Prem','tt-lyrics':'Lyric Motion','tt-lirik':'Lirik Coding','tt-web2apk':'Web2Apk','tt-downloader':'Downloader','tt-subdomain':'Subdomain' };
   var keys={uses:'zp-uses-v1',downloads:'zp-downloads-v1',recent:'zp-recent-v1',history:'zp-download-history-v1',favorites:'zp-favorites-v1'};
   function read(key,fallback){try{return JSON.parse(localStorage.getItem(key))??fallback}catch(e){return fallback}}
   function write(key,value){try{localStorage.setItem(key,JSON.stringify(value))}catch(e){}}
@@ -503,8 +503,8 @@ document.addEventListener('click',function(e){if(e.target.closest('.ttab,.tc,.ts
   var search=$('qs');if(search){search.addEventListener('keydown',function(e){if(e.key==='Enter'){setTimeout(function(){if(location.hash==='#tools'&&$('tools-search'))$('tools-search').value=search.value},130)}})}
   document.addEventListener('keydown',function(e){if(e.key==='/'&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)&&!e.ctrlKey&&!e.metaKey){e.preventDefault();if(location.hash!=='#tools')location.hash='#tools';setTimeout(function(){$('tools-search')&&$('tools-search').focus()},100)}});
   /* Track existing one-click download actions without changing their processing code. */
-  document.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('#tl-dl,#ly-open,#wa-dl,#dl-list a');if(!t||!t.getAttribute('href'))return;
-    logDownload({'tl-dl':'Foto HD','ly-open':'Lyric Motion','wa-dl':'APK Web2Apk'}[t.id]||t.textContent)});
+  document.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('#tl-dl,#ly-open,#lc-dl,#wa-dl,#dl-list a');if(!t||!t.getAttribute('href'))return;
+    logDownload({'tl-dl':'Foto HD','ly-open':'Lyric Motion','lc-dl':'Lirik Coding','wa-dl':'APK Web2Apk'}[t.id]||t.textContent)});
 
   /* Quick settings modal. */
   var modal=$('settings-modal'),opener=$('settings-open'),close=$('settings-close');
