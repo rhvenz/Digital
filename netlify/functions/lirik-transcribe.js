@@ -2,13 +2,13 @@
 const DEFAULT_MODEL = 'gemini-helium';
 const FALLBACK_MODEL = 'gemini-3.5-flash-lite';
 
-async function callGemini(apiKey, model, body) {
+async function callGemini(apiKey, model, body, timeoutMs) {
   const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
   const res = await fetch(endpoint, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(body),
-    signal: AbortSignal.timeout(24000)
+    signal: AbortSignal.timeout(timeoutMs)
   });
   const data = await res.json().catch(() => ({}));
   return { res, data };
@@ -95,12 +95,19 @@ exports.handler = async function (event) {
 
   try {
     let usedModel = primaryModel;
-    let { res, data } = await callGemini(apiKey, usedModel, body);
+    let res, data, timedOut = false;
+    try {
+      ({ res, data } = await callGemini(apiKey, usedModel, body, 12000));
+    } catch (e) {
+      timedOut = true;
+      res = { ok: false, status: 504 };
+      data = { error: { message: e.name === 'TimeoutError' ? 'Timeout model utama.' : e.message } };
+    }
     const firstErr = (data && data.error && data.error.message) || '';
-    const modelUnavailable = res.status === 404 || res.status === 503 || (res.status === 400 && /model/i.test(firstErr)) || /no longer available|not found|not supported/i.test(firstErr);
-    if (!res.ok && modelUnavailable && usedModel !== FALLBACK_MODEL) {
+    const shouldFallback = timedOut || res.status === 404 || res.status === 429 || res.status === 503 || (res.status === 400 && /model/i.test(firstErr)) || /no longer available|not found|not supported/i.test(firstErr);
+    if (!res.ok && shouldFallback && usedModel !== FALLBACK_MODEL) {
       usedModel = FALLBACK_MODEL;
-      ({ res, data } = await callGemini(apiKey, usedModel, body));
+      ({ res, data } = await callGemini(apiKey, usedModel, body, 14000));
     }
     if (!res.ok) {
       const errMsg = (data && data.error && data.error.message) || 'Gagal menghubungi Gemini API.';

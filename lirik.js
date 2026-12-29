@@ -234,7 +234,7 @@ $('lc-play-seg').onclick=function(){
 
 async function extractLyrics(s0,s1){
  if(s1-s0>60)throw new Error('Durasi potongan maksimal 60 detik.');
- var audioBase64=encodeWavBase64(decodedAudio,s0,s1,16000);
+ var audioBase64=encodeWavBase64(decodedAudio,s0,s1,12000);
  var res=await fetch('/.netlify/functions/lirik-transcribe',{
   method:'POST',headers:{'Content-Type':'application/json'},
   body:JSON.stringify({audioBase64:audioBase64,mimeType:'audio/wav',duration:s1-s0})
@@ -247,7 +247,8 @@ async function extractLyrics(s0,s1){
  var subV=vocalOnsets.filter(function(b){return b[0]>=s0&&b[0]<=s1}).map(function(b){return[b[0]-s0,b[1]]});
  var snapped=snapLinesToVocal(data.lines||[],subV);
  if(!snapped.length){
-  cachedLines=parse('0.4-3.2 | // instrumental beat drop\n3.4-6.8 | const vibe = beat.sync(true);\n7.0-10.5 | return drop.ignite();',s1-s0);
+  say('Vokal tidak terdeteksi pada klip ini. Pakai baris beat drop default.');
+  cachedLines=parse('0.2-3.0 | // instrumental beat drop\n3.2-6.5 | const vibe = beat.sync(true);\n6.8-10.2 | return drop.ignite();',s1-s0);
  }else{
   cachedLines=snapped.map(function(l){
    var raw=l.code||l.text;
@@ -417,7 +418,7 @@ function drawPlate(x,ov,ox,t,lines,T,title,dur,opts){
 }
 
 function makeScene(plate,T){
- var r=new THREE.WebGLRenderer({antialias:true});r.setSize(720,1280,false);r.setClearColor(T.bg);
+ var r=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true,powerPreference:'high-performance'});r.setSize(720,1280,false);r.setClearColor(T.bg);
  var tex=new THREE.CanvasTexture(plate);tex.minFilter=THREE.LinearFilter;tex.generateMipmaps=false;
  var u={map:{value:tex},chrom:{value:0},dof:{value:0},bloom:{value:T.bloom}};
  var mesh=new THREE.Mesh(new THREE.PlaneGeometry(1200,1400),new THREE.ShaderMaterial({uniforms:u,
@@ -464,10 +465,10 @@ form.addEventListener('submit',async function(ev){
   rec=new MediaRecorder(stream,recOpts);var parts=[];
   rec.ondataavailable=function(e){if(e.data.size)parts.push(e.data)};
   var done=new Promise(function(ok,no){rec.onstop=ok;rec.onerror=function(){no(new Error('Perekaman gagal.'))}});
-  var cam={x:250,y:200,z:1.28,ry:.25,rz:-.08},start=ac.currentTime+.1,bi=-1;
+  var cam={x:250,y:200,z:1.28,ry:.25,rz:-.08},start=ac.currentTime+.1,perfStart=performance.now()+100,frames=0,bi=-1;
   function frame(){
    if(rec.state!=='recording')return;
-   var t=Math.max(0,ac.currentTime-start);if(t>=dur){rec.stop();return}
+   var t=Math.max(0,ac.currentTime-start,(performance.now()-perfStart)/1000);frames++;if(t>=dur){rec.stop();return}
    while(segBeats[bi+1]&&segBeats[bi+1][0]<=t)bi++;
    var env=bi<0?0:segBeats[bi][1]*Math.exp(-(t-segBeats[bi][0])/.14);
    var info=drawPlate(px,ov,ox,t,lines,T,title,dur,opts);
@@ -518,7 +519,9 @@ form.addEventListener('submit',async function(ev){
   await done;
   if(rec.failed)throw new Error('Render batal karena halaman ditinggalkan. Coba lagi tanpa pindah aplikasi.');
   var outType=rec.mimeType||type||'video/webm';
-  var blob=new Blob(parts,{type:outType.split(';')[0]});if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(blob);
+  var blob=new Blob(parts,{type:outType.split(';')[0]});
+  if(!parts.length||blob.size<10240)throw new Error('Hasil rekaman kosong ('+Math.round(blob.size/1024)+' KB, '+frames+' frame). Coba ulangi di Chrome terbaru.');
+  if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(blob);
   $('lc-video').src=url;var a=$('lc-dl');a.href=url;a.download='lirik-coding-'+Date.now()+(outType.indexOf('mp4')>=0?'.mp4':'.webm');
   $('lc-res').hidden=false;say('Video siap · '+fmtTime(dur)+' · '+(blob.size/1048576).toFixed(1)+' MB','okk');
   window.zpNotification&&window.zpNotification('Lirik Coding','Video siap di-download.','success');
