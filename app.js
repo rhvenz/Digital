@@ -1,7 +1,7 @@
 /* Satu sistem download untuk semua tool.
    File lokal (blob) langsung diunduh; file dari server lain lewat /media (edge function). */
 (function(){
-var HOSTS=['tiktokcdn.com','tiktokcdn-us.com','tiktokcdn-eu.com','tiktokv.com','cdninstagram.com','fbcdn.net','twimg.com','googlevideo.com','rfweb2apk.rfdevv.com','ikyyxd.my.id'],proxy=false;
+var HOSTS=['tiktokcdn.com','tiktokcdn-us.com','tiktokcdn-eu.com','tiktokv.com','cdninstagram.com','fbcdn.net','twimg.com','googlevideo.com','rfweb2apk.rfdevv.com'],proxy=false;
 window.zpProxyReady=fetch('/media',{cache:'no-store'}).then(function(r){proxy=r.status===403}).catch(function(){});
 window.zpDownloadLink=function(a,url,name){var u=new URL(url,location.href),ok=HOSTS.some(function(h){return u.hostname===h||u.hostname.endsWith('.'+h)});
  a.removeAttribute('target');a.rel='noopener noreferrer';a.download=name;
@@ -105,7 +105,7 @@ try{seen=sessionStorage.getItem('np-intro')==='1'}catch(e){}
 if(it){if(still||seen){it.remove();document.documentElement.classList.remove('wi')}else if(open){open.addEventListener('click',function(){if(it.classList.contains('opening'))return;it.classList.add('opening');it.setAttribute('aria-hidden','true');try{sessionStorage.setItem('np-intro','1')}catch(e){}document.documentElement.classList.remove('wi');setTimeout(function(){it.remove();var h=$('v-home')&&$('v-home').querySelector('h1');if(h){h.setAttribute('tabindex','-1');h.focus({preventScroll:true})}},720)})}}
 
 /* teks ketik berganti */
-var tw=$('twt'),W=(window.rtLang?window.rtLang.typewriter():['All-in-one digital tools','HD Photo, AM Prem, and Lyric Motion','Simple, right from your browser','One page, many features']),wi=0,ci=0,del=false;document.addEventListener('rt-lang-change',function(){if(window.rtLang){W=window.rtLang.typewriter();wi=0;ci=0;del=false;if(tw)tw.textContent=''}});
+var tw=$('twt'),W=(window.rtLang?window.rtLang.typewriter():['All-in-one digital tools','HD Photo, AM Prem, and Coding Lyrics','Simple, right from your browser','One page, many features']),wi=0,ci=0,del=false;document.addEventListener('rt-lang-change',function(){if(window.rtLang){W=window.rtLang.typewriter();wi=0;ci=0;del=false;if(tw)tw.textContent=''}});
 function type(){var w=W[wi];tw.textContent=w.slice(0,ci);
  if(!del&&ci<w.length){ci++;setTimeout(type,70)}
  else if(!del){del=true;setTimeout(type,1700)}
@@ -280,7 +280,7 @@ function showLast(){}
 function rec(o){try{localStorage.setItem('zp-last',JSON.stringify(o))}catch(e){}showLast()}
 $('ttabs').addEventListener('click',function(e){var t=e.target.closest('.ttab');if(t)rec({h:'#tools',t:t.id,n:t.querySelector('.tx').textContent})});
  /* pencarian cepat */
-var IT=[['Telegram','telegram kontak sosial media','#profile'],['HD Foto','foto upscale resolusi','#tools','tt-hd'],['AM Prem','alight motion premium am prem','#tools','tt-am-prem'],['Lyric Motion','lirik lagu video lyric motion','#tools','tt-lyrics'],['Lirik Coding','lirik coding video vscode','#tools','tt-lirik'],['Web2Apk','web to apk convert website android','#tools','tt-web2apk'],['Downloader','download video audio tiktok social media','#tools','tt-downloader'],['Subdomain','domain subdomain subdo dns bot website','#tools','tt-subdomain']].map(function(a){return{n:a[0],k:a[1],h:a[2],t:a[3]||0,m:a[4]||0,sc:a[5]||0}});
+var IT=[['Telegram','telegram kontak sosial media','#profile'],['HD Foto','foto upscale resolusi','#tools','tt-hd'],['AM Prem','alight motion premium am prem','#tools','tt-am-prem'],['Lirik Coding','lirik coding video vscode','#tools','tt-lirik'],['Web2Apk','web to apk convert website android','#tools','tt-web2apk'],['Downloader','download video audio tiktok social media','#tools','tt-downloader'],['Subdomain','domain subdomain subdo dns bot website','#tools','tt-subdomain']].map(function(a){return{n:a[0],k:a[1],h:a[2],t:a[3]||0,m:a[4]||0,sc:a[5]||0}});
 var qs=$('qs'),qr=$('qr');
 function find(){var q=qs.value.trim().toLowerCase();qr.textContent='';if(!q)return[];var r=IT.filter(function(i){return (i.n+' '+i.k).toLowerCase().indexOf(q)>-1}).slice(0,6);r.forEach(function(i){var b=document.createElement('button');b.type='button';b.textContent=i.n;b.onclick=function(){qs.value='';qr.textContent='';go(i)};qr.appendChild(b)});return r}
 qs.oninput=find;qs.onkeydown=function(e){if(e.key==='Enter'){var r=find();if(r[0]){go(r[0]);qs.value='';qr.textContent=''}}};
@@ -387,7 +387,7 @@ d.addEventListener('pointerout',function(e){var c=e.target.closest&&e.target.clo
 (function(){
  var cat=document.getElementById('tcat'),sub=document.getElementById('tsub'),card=document.getElementById('tcard'),hint=document.getElementById('tool-selection-hint');
  if(!cat||!sub||!card)return;
- var featureNames={hd:'HD Foto','am-prem':'AM Prem',lyrics:'Lyric Motion',lirik:'Lirik Coding',web2apk:'Web2Apk',downloader:'Downloader',subdomain:'Subdomain'};
+ var featureNames={hd:'HD Foto','am-prem':'AM Prem',lirik:'Lirik Coding',web2apk:'Web2Apk',downloader:'Downloader',subdomain:'Subdomain'};
  var openGroup=null,closeTimer=0,wanted=null,fade=null;
  function setGroup(group){openGroup=wanted=group;clearTimeout(closeTimer);sub.classList.remove('closing');if(fade){fade.cancel();fade=null}
   cat.querySelectorAll('.tc').forEach(function(b){b.setAttribute('aria-selected',String(b.dataset.g===group));b.setAttribute('aria-expanded',String(b.dataset.g===group));});
@@ -474,7 +474,7 @@ document.addEventListener('click',function(e){if(e.target.closest('.ttab,.tc,.ts
   'use strict';
   var $=function(id){return document.getElementById(id)};
   var tabs=[].slice.call(document.querySelectorAll('.ttab'));
-  var labels={ 'tt-hd':'HD Foto','tt-am-prem':'AM Prem','tt-lyrics':'Lyric Motion','tt-lirik':'Lirik Coding','tt-web2apk':'Web2Apk','tt-downloader':'Downloader','tt-subdomain':'Subdomain' };
+  var labels={ 'tt-hd':'HD Foto','tt-am-prem':'AM Prem','tt-lirik':'Lirik Coding','tt-web2apk':'Web2Apk','tt-downloader':'Downloader','tt-subdomain':'Subdomain' };
   var keys={uses:'zp-uses-v1',downloads:'zp-downloads-v1',recent:'zp-recent-v1',history:'zp-download-history-v1',favorites:'zp-favorites-v1'};
   function read(key,fallback){try{return JSON.parse(localStorage.getItem(key))??fallback}catch(e){return fallback}}
   function write(key,value){try{localStorage.setItem(key,JSON.stringify(value))}catch(e){}}
@@ -503,8 +503,8 @@ document.addEventListener('click',function(e){if(e.target.closest('.ttab,.tc,.ts
   var search=$('qs');if(search){search.addEventListener('keydown',function(e){if(e.key==='Enter'){setTimeout(function(){if(location.hash==='#tools'&&$('tools-search'))$('tools-search').value=search.value},130)}})}
   document.addEventListener('keydown',function(e){if(e.key==='/'&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)&&!e.ctrlKey&&!e.metaKey){e.preventDefault();if(location.hash!=='#tools')location.hash='#tools';setTimeout(function(){$('tools-search')&&$('tools-search').focus()},100)}});
   /* Track existing one-click download actions without changing their processing code. */
-  document.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('#tl-dl,#ly-open,#lc-dl,#wa-dl,#dl-list a');if(!t||!t.getAttribute('href'))return;
-    logDownload({'tl-dl':'Foto HD','ly-open':'Lyric Motion','lc-dl':'Lirik Coding','wa-dl':'APK Web2Apk'}[t.id]||t.textContent)});
+  document.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('#tl-dl,#lc-dl,#wa-dl,#dl-list a');if(!t||!t.getAttribute('href'))return;
+    logDownload({'tl-dl':'Foto HD','lc-dl':'Lirik Coding','wa-dl':'APK Web2Apk'}[t.id]||t.textContent)});
 
   /* Quick settings modal. */
   var modal=$('settings-modal'),opener=$('settings-open'),close=$('settings-close');
@@ -627,48 +627,6 @@ document.addEventListener('click',function(e){if(e.target.closest('.ttab,.tc,.ts
   if(mark&&window.lottie){try{window.lottie.loadAnimation({container:mark,renderer:'svg',loop:true,autoplay:true,animationData:{v:'5.7.4',fr:30,ip:0,op:60,w:64,h:64,nm:'Purple logo pulse',ddd:0,assets:[],layers:[{ddd:0,ind:1,ty:4,nm:'Orbit',sr:1,ks:{o:{a:0,k:75},r:{a:1,k:[{t:0,s:[0]},{t:60,s:[360]}]},p:{a:0,k:[32,32,0]},a:{a:0,k:[0,0,0]},s:{a:0,k:[100,100,100]}},ao:0,shapes:[{ty:'el',p:{a:0,k:[0,0]},s:{a:0,k:[48,48]},nm:'Ellipse Path'},{ty:'st',c:{a:0,k:[0.85,0.65,1,1]},o:{a:0,k:90},w:{a:0,k:2},lc:2,lj:2,nm:'Stroke'},{ty:'tr',p:{a:0,k:[0,0]},a:{a:0,k:[0,0]},s:{a:0,k:[100,100]},r:{a:0,k:0},o:{a:0,k:100}}],ip:0,op:60,st:0,bm:0}]}});}catch(e){}}
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
-})();
-
-/* Lyric Motion */
-(function(){
-var $=function(i){return document.getElementById(i)},form=$('ly-form');if(!form)return;
-var API='https://api.ikyyxd.my.id/canvas/lyrics-motion',blobUrl=null;
-function say(t,c){$('ly-msg').textContent=t;$('ly-msg').className='tl-m'+(c?' '+c:'')}
-var pct=0;
-function progress(p,label){var bar=$('ly-bar');pct=Math.max(pct,p);bar.hidden=false;bar.style.setProperty('--w',pct+'%');bar.setAttribute('aria-valuenow',Math.round(pct));say(label||(pct<15?'Mencari lirik…':pct<70?'Rendering video…':'Preparing result…'))}
-/* cari URL video di dalam JSON, apa pun nama field-nya */
-function findUrl(d,key){
- if(typeof d==='string')return /^https?:\/\//i.test(d)&&(/\.(mp4|webm|mov)(\?|$)/i.test(d)||/video|url|result|download/i.test(key||''))&&!/\.(jpe?g|png|webp)(\?|$)/i.test(d)?d:null;
- if(d&&typeof d==='object')for(var k in d){var u=findUrl(d[k],isNaN(k)?k:key);if(u)return u}
- return null}
-async function call(url,signal){
- var res=await fetch(url,{signal:signal,cache:'no-store'}),type=res.headers.get('content-type')||'';
- if(res.ok&&/^video\/|octet-stream/i.test(type)){
-  var total=+res.headers.get('content-length');
-  if(!total||!res.body)return{blob:await res.blob()};
-  var rd=res.body.getReader(),parts=[],got=0,c;
-  while(!(c=await rd.read()).done){parts.push(c.value);got+=c.value.length;progress(90+Math.min(9,got/total*9),'Downloading video…')}
-  return{blob:new Blob(parts,{type:type})}}
- var data=await res.json().catch(function(){return null});
- var u=res.ok&&data&&data.status!==false&&data.success!==false&&findUrl(data);
- if(u)return{url:u};
- var e=new Error(res.status===502||res.status===504?'Server terlalu lama merespons. Coba rentang lirik lebih pendek, contoh: 0:58-1:10.':(data&&(data.message||data.error))||'Video gagal dibuat. Coba lagi.');e.server=true;throw e}
-form.addEventListener('submit',async function(ev){
- ev.preventDefault();var q=$('ly-q').value.trim();if(!q){say('Masukkan judul lagu.','err');return}
- var qs='?'+new URLSearchParams({query:q,theme:$('ly-t').value.trim()||'Magenta'}),btn=$('ly-go'),v=$('ly-video');
- var ctl=new AbortController(),timer=setTimeout(function(){ctl.abort()},180000);
- btn.disabled=true;btn.textContent='Processing…';$('ly-res').hidden=true;pct=0;progress(3,'Mengirim request…');
- /* API tidak mengirim progres, jadi tahap render diperkirakan dari waktu (maks 90%) */
- var began=Date.now(),tick=setInterval(function(){if(pct<90)progress(90*(1-Math.exp(-(Date.now()-began)/45000)))},500);
- try{var out;
-  try{out=await call(API+qs,ctl.signal)}
-  catch(e){if(e.server||e.name==='AbortError')throw e;out=await call('/.netlify/functions/lyrics-motion'+qs,ctl.signal)}
-  if(blobUrl)URL.revokeObjectURL(blobUrl);blobUrl=out.blob?URL.createObjectURL(out.blob):null;
-  var src=blobUrl||out.url;v.src=src;await window.zpProxyReady;window.zpDownloadLink($('ly-open'),src,'lyric-motion-'+Date.now()+'.mp4');
-  progress(100,'Done');$('ly-res').hidden=false;say('Done. Video siap diputar.','okk');
- }catch(e){$('ly-bar').hidden=true;say(e.name==='AbortError'?'Proses terlalu lama. Coba rentang lirik yang lebih pendek.':e.server?e.message:'Tidak bisa menghubungi server. Periksa koneksi lalu coba lagi.','err')}
- finally{clearInterval(tick);clearTimeout(timer);btn.disabled=false;btn.textContent='Create Video'}
-});
 })();
 
 /* Web2Apk */

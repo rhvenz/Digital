@@ -1,5 +1,5 @@
-const CACHE = 'resumi-tools-cyber-v44';
-const APP_SHELL = ['./', './index.html', './styles.css?v=skyice43', './cyber-theme.css?v=cyber44', './cyber-theme.js?v=cyber44', './i18n.js?v=skyice43', './app.js?v=skyice43', './lirik.js?v=skyice43', './manifest.webmanifest', './icon.svg?v=3'];
+const CACHE = 'zhenzhub-tools-sky-ice-v44';
+const APP_SHELL = ['./', './index.html', './styles.css?v=skyice43', './i18n.js?v=skyice43', './app.js?v=skyice43', './lirik.js?v=skyice43', './manifest.webmanifest', './icon.svg?v=3'];
 
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(APP_SHELL)));
@@ -9,7 +9,7 @@ self.addEventListener('install', event => {
 self.addEventListener('activate', event => {
   event.waitUntil((async () => {
     const keys = await caches.keys();
-    await Promise.all(keys.filter(key => (key.startsWith('zhenzhub-tools-') || key.startsWith('resumi-tools-')) && key !== CACHE).map(key => caches.delete(key)));
+    await Promise.all(keys.filter(key => key.startsWith('zhenzhub-tools-') && key !== CACHE).map(key => caches.delete(key)));
     await self.clients.claim();
   })());
 });

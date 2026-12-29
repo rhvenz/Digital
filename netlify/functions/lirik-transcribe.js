@@ -8,7 +8,7 @@ async function callGemini(apiKey, model, body) {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(body),
-    signal: AbortSignal.timeout(50000)
+    signal: AbortSignal.timeout(24000)
   });
   const data = await res.json().catch(() => ({}));
   return { res, data };
@@ -97,7 +97,7 @@ exports.handler = async function (event) {
     let usedModel = primaryModel;
     let { res, data } = await callGemini(apiKey, usedModel, body);
     const firstErr = (data && data.error && data.error.message) || '';
-    const modelUnavailable = res.status === 404 || /no longer available|not found|not supported/i.test(firstErr);
+    const modelUnavailable = res.status === 404 || res.status === 503 || (res.status === 400 && /model/i.test(firstErr)) || /no longer available|not found|not supported/i.test(firstErr);
     if (!res.ok && modelUnavailable && usedModel !== FALLBACK_MODEL) {
       usedModel = FALLBACK_MODEL;
       ({ res, data } = await callGemini(apiKey, usedModel, body));

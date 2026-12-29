@@ -36,7 +36,7 @@ var PAIRS=[
  ['Resumi Tools hadir dengan berbagai digital tools yang simple dan mudah dipakai, langsung dari browser.','Resumi Tools brings simple digital tools you can use straight from your browser.'],
  ['Pencarian cepat','Quick search'],
  ['Guide dan bantuan via Telegram.','Guides and help via Telegram.'],
- ['HD Foto, AM Prem, Lyric Motion, Lirik Coding, Web2Apk, Downloader, dan Subdomain.','HD Photo, AM Prem, Lyric Motion, Coding Lyrics, Web2Apk, Downloader, and Subdomain.'],
+ ['HD Foto, AM Prem, Lirik Coding, Web2Apk, Downloader, dan Subdomain.','HD Photo, AM Prem, Coding Lyrics, Web2Apk, Downloader, and Subdomain.'],
  ['Ringkasan penggunaan','Usage summary'],
  ['Usage stats tersimpan di device ini.','Usage stats are saved on this device.'],
  ['Lokal','Local'],
@@ -50,7 +50,7 @@ var PAIRS=[
  ['Kirim question, technical issue, atau saran development.','Send questions, bug reports, or feature ideas.'],
  ['Saat melapor, sertakan nama fitur, perangkat/browser, dan tangkapan layar kendala. Jangan kirim kata sandi atau data pribadi yang bersifat rahasia.','Include the feature name, device or browser, and a screenshot of the issue. Never send passwords or private credentials.'],
  // Tools index
- ['Pakai HD Foto, AM Prem, Lyric Motion, Lirik Coding, Web2Apk, dan Subdomain di Tools, serta Downloader di Download.','Use HD Photo, AM Prem, Lyric Motion, Coding Lyrics, Web2Apk, and Subdomain in Tools, plus Downloader in Download.'],
+ ['Pakai HD Foto, AM Prem, Lirik Coding, Web2Apk, dan Subdomain di Tools, serta Downloader di Download.','Use HD Photo, AM Prem, Coding Lyrics, Web2Apk, and Subdomain in Tools, plus Downloader in Download.'],
  ['Cari tools','Search tools'],
  ['No favorite yet. Tap ★ di tools untuk save.','No favorites yet. Tap ★ on a tool to save it.'],
  ['Running di device kamu','Runs on your device'],
@@ -89,11 +89,6 @@ var PAIRS=[
  ['Saya pemilik akun atau mendapat izin dari pemilik akun. Saya memahami Magic Link adalah kredensial login sementara dan akan dikirim ke API SatriaM untuk diverifikasi.','I own this account or have permission from the owner. I understand the Magic Link is a temporary login credential sent to the SatriaM API for verification.'],
  ['Verifikasi Magic Link','Verify Magic Link'],
  ['Data akun diproses oleh layanan pihak ketiga. Gunakan hanya akun milikmu atau yang kamu punya izin.','Account data is processed by a third-party service. Only use accounts you own or have permission to access.'],
- // Lyric Motion
- ['Create lyric video dari judul lagu','Create a lyric video from a song title'],
- ['Boleh tambahkan rentang waktu, contoh: seize the day avenged sevenfold 0:58-1:10','You can add a time range, e.g. seize the day avenged sevenfold 0:58-1:10'],
- ['Kosongkan untuk tema default, atau ketik custom theme.','Leave blank for the default theme, or type a custom theme.'],
- ['Judul lagu diproses oleh layanan pihak ketiga. Proses bisa memakan beberapa menit.','Song titles are processed by a third-party service and may take a few minutes.'],
  // Lirik Coding
  ['Lirik Coding','Coding Lyrics'],
  ['Video lirik 9:16 bergaya VS Code','9:16 VS Code style lyric video'],
@@ -256,8 +251,8 @@ window.rtLang={
  t:function(s){return trText(s,getLang())},
  typewriter:function(){
   return getLang()==='en'
-   ?['All-in-one digital tools','HD Photo, AM Prem, and Lyric Motion','Simple, right from your browser','One page, many features']
-   :['All-in-one digital tools','HD Foto, AM Prem, dan Lyric Motion','Simple, langsung dari browser','One page, banyak fungsi'];
+   ?['All-in-one digital tools','HD Photo, AM Prem, and Coding Lyrics','Simple, right from your browser','One page, many features']
+   :['All-in-one digital tools','HD Foto, AM Prem, dan Lirik Coding','Simple, langsung dari browser','One page, banyak fungsi'];
  }
 };
 

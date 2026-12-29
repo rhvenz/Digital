@@ -1,5 +1,5 @@
 // Stream media sebagai unduhan (hanya dari CDN yang diizinkan)
-const HOSTS = ['tiktokcdn.com', 'tiktokcdn-us.com', 'tiktokcdn-eu.com', 'tiktokv.com', 'cdninstagram.com', 'fbcdn.net', 'twimg.com', 'googlevideo.com', 'rfweb2apk.rfdevv.com', 'ikyyxd.my.id'];
+const HOSTS = ['tiktokcdn.com', 'tiktokcdn-us.com', 'tiktokcdn-eu.com', 'tiktokv.com', 'cdninstagram.com', 'fbcdn.net', 'twimg.com', 'googlevideo.com', 'rfweb2apk.rfdevv.com'];
 
 function allowed(value) {
   try {
