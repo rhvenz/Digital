@@ -1,5 +1,18 @@
 // Ekstrak lirik & timestamp dari potongan audio menggunakan Gemini API.
-const DEFAULT_MODEL = 'gemini-2.5-flash';
+const DEFAULT_MODEL = 'gemini-helium';
+const FALLBACK_MODEL = 'gemini-3.5-flash-lite';
+
+async function callGemini(apiKey, model, body) {
+  const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+  const res = await fetch(endpoint, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+    signal: AbortSignal.timeout(50000)
+  });
+  const data = await res.json().catch(() => ({}));
+  return { res, data };
+}
 
 exports.handler = async function (event) {
   const reply = (statusCode, body) => ({
@@ -16,7 +29,7 @@ exports.handler = async function (event) {
   if (!apiKey) {
     return reply(503, {
       success: false,
-      message: 'GEMINI_API_KEY belum diset di environment Netlify. Tambahkan key dulu untuk ekstrak lirik otomatis.'
+      message: 'GEMINI_API_KEY belum diset di environment Netlify.'
     });
   }
 
@@ -35,8 +48,7 @@ exports.handler = async function (event) {
     return reply(413, { success: false, message: 'Potongan audio terlalu besar. Pilih durasi 15–20 detik.' });
   }
   const safeDur = Math.max(1, Math.min(60, Number(duration) || 20));
-  const model = process.env.GEMINI_MODEL || DEFAULT_MODEL;
-  const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+  const primaryModel = (process.env.GEMINI_MODEL || DEFAULT_MODEL).trim() || DEFAULT_MODEL;
 
   const prompt = [
     `Transkripsikan lirik lagu yang dinyanyikan pada audio berdurasi ${safeDur.toFixed(1)} detik ini.`,
@@ -82,13 +94,14 @@ exports.handler = async function (event) {
   };
 
   try {
-    const res = await fetch(endpoint, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(body),
-      signal: AbortSignal.timeout(50000)
-    });
-    const data = await res.json();
+    let usedModel = primaryModel;
+    let { res, data } = await callGemini(apiKey, usedModel, body);
+    const firstErr = (data && data.error && data.error.message) || '';
+    const modelUnavailable = res.status === 404 || /no longer available|not found|not supported/i.test(firstErr);
+    if (!res.ok && modelUnavailable && usedModel !== FALLBACK_MODEL) {
+      usedModel = FALLBACK_MODEL;
+      ({ res, data } = await callGemini(apiKey, usedModel, body));
+    }
     if (!res.ok) {
       const errMsg = (data && data.error && data.error.message) || 'Gagal menghubungi Gemini API.';
       return reply(res.status, { success: false, message: errMsg });
@@ -105,7 +118,7 @@ exports.handler = async function (event) {
         return { t0, t1, text, code };
       }) : [];
 
-    return reply(200, { success: true, model, lines });
+    return reply(200, { success: true, model: usedModel, lines });
   } catch (err) {
     return reply(504, {
       success: false,

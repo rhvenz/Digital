@@ -105,7 +105,7 @@ try{seen=sessionStorage.getItem('np-intro')==='1'}catch(e){}
 if(it){if(still||seen){it.remove();document.documentElement.classList.remove('wi')}else if(open){open.addEventListener('click',function(){if(it.classList.contains('opening'))return;it.classList.add('opening');it.setAttribute('aria-hidden','true');try{sessionStorage.setItem('np-intro','1')}catch(e){}document.documentElement.classList.remove('wi');setTimeout(function(){it.remove();var h=$('v-home')&&$('v-home').querySelector('h1');if(h){h.setAttribute('tabindex','-1');h.focus({preventScroll:true})}},720)})}}
 
 /* teks ketik berganti */
-var tw=$('twt'),W=['All-in-one digital tools','HD Foto, AM Prem, dan Lyric Motion','Simple, langsung dari browser','One page, banyak fungsi'],wi=0,ci=0,del=false;
+var tw=$('twt'),W=(window.rtLang?window.rtLang.typewriter():['All-in-one digital tools','HD Photo, AM Prem, and Lyric Motion','Simple, right from your browser','One page, many features']),wi=0,ci=0,del=false;document.addEventListener('rt-lang-change',function(){if(window.rtLang){W=window.rtLang.typewriter();wi=0;ci=0;del=false;if(tw)tw.textContent=''}});
 function type(){var w=W[wi];tw.textContent=w.slice(0,ci);
  if(!del&&ci<w.length){ci++;setTimeout(type,70)}
  else if(!del){del=true;setTimeout(type,1700)}

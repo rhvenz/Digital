@@ -139,7 +139,7 @@ function say(t,c){$('lc-msg').textContent=t;$('lc-msg').className='tl-m'+(c?' '+
 function mk(w,h){var c=document.createElement('canvas');c.width=w;c.height=h;return c}
 
 var activeThemeKey='neon_disco',customTheme=null;
-var url=null,prevUrl=null,decodedAudio=null,allBeats=[],vocalOnsets=[],segments=[],segStart=0,segEnd=20,segStopTimer=null,lastExtKey="";
+var url=null,prevUrl=null,decodedAudio=null,allBeats=[],vocalOnsets=[],segments=[],segStart=0,segEnd=20,segStopTimer=null,lastExtKey="",cachedLines=[],selectedFile=null;
 
 function currentTheme(){return customTheme||THEMES[activeThemeKey]||THEMES.neon_disco}
 function renderThemeGrid(){
@@ -230,51 +230,45 @@ $('lc-play-seg').onclick=function(){
  el.currentTime=segStart;el.play().catch(function(){});
  segStopTimer=setInterval(function(){if(el.currentTime>=segEnd){el.pause();stopSegPreview()}},120);
 };
-$('lc-auto-sync').onclick=function(){
- if(!decodedAudio)return say('Pilih file MP4/MP3 dulu.','err');
- var raw=$('lc-lyrics').value.trim();if(!raw)return say('Tempel lirik dulu sebelum mencocokkan vokal.','err');
- var sub=vocalOnsets.filter(function(b){return b[0]>=segStart&&b[0]<=segEnd}).map(function(b){return[b[0]-segStart,b[1]]});
- $('lc-lyrics').value=alignLinesToOnsets(raw,sub,segEnd-segStart);
- say('Lirik dicocokkan ke '+sub.length+' titik vokal di '+fmtTime(segStart)+'–'+fmtTime(segEnd)+'.','okk');
-};
+
 
 async function extractLyrics(s0,s1){
- var btn=$('lc-extract'),st=$('lc-ext-status');
- btn.disabled=true;st.textContent='Mengekstrak lirik otomatis dari '+fmtTime(s0)+'–'+fmtTime(s1)+'…';
- st.className='tl-m';
- try{
-  var audioBase64=encodeWavBase64(decodedAudio,s0,s1,16000);
-  var res=await fetch('/.netlify/functions/lirik-transcribe',{
-   method:'POST',headers:{'Content-Type':'application/json'},
-   body:JSON.stringify({audioBase64:audioBase64,mimeType:'audio/wav',duration:s1-s0})
+ var audioBase64=encodeWavBase64(decodedAudio,s0,s1,16000);
+ var res=await fetch('/.netlify/functions/lirik-transcribe',{
+  method:'POST',headers:{'Content-Type':'application/json'},
+  body:JSON.stringify({audioBase64:audioBase64,mimeType:'audio/wav',duration:s1-s0})
+ });
+ var data=await res.json().catch(function(){return{}});
+ if(!res.ok||!data.success)throw new Error(data.message||'Gagal ekstrak lirik dari audio.');
+ var subV=vocalOnsets.filter(function(b){return b[0]>=s0&&b[0]<=s1}).map(function(b){return[b[0]-s0,b[1]]});
+ var snapped=snapLinesToVocal(data.lines||[],subV);
+ if(!snapped.length){
+  cachedLines=parse('0.4-3.2 | // instrumental beat drop\n3.4-6.8 | const vibe = beat.sync(true);\n7.0-10.5 | return drop.ignite();',s1-s0);
+ }else{
+  cachedLines=snapped.map(function(l){
+   var raw=l.code||l.text;
+   if(!/[;(){}]|\/\//.test(raw))raw='lyric.emit("'+raw.replace(/"/g,'\"')+'");';
+   return{t0:Math.max(0,l.t0),t1:Math.max(Math.max(0,l.t0)+.3,l.t1),text:raw};
   });
-  var data=await res.json().catch(function(){return{}});
-  if(!res.ok||!data.success)throw new Error(data.message||'Gagal ekstrak lirik dari audio.');
-  var subV=vocalOnsets.filter(function(b){return b[0]>=s0&&b[0]<=s1}).map(function(b){return[b[0]-s0,b[1]]});
-  var snapped=snapLinesToVocal(data.lines||[],subV);
-  if(!snapped.length){
-   st.textContent='Bagian ini tidak terdeteksi vokal. Pakai kode instrumental otomatis.';
-   $('lc-lyrics').value='0.4-3.2 | // instrumental beat drop\n3.4-6.8 | const vibe = beat.sync(true);\n7.0-10.5 | return drop.ignite();';
-  }else{
-   $('lc-lyrics').value=snapped.map(function(l){return l.t0.toFixed(1)+'-'+l.t1.toFixed(1)+' | '+(l.code||l.text)}).join('\n');
-   st.textContent=snapped.length+' baris lirik berhasil diekstrak dari '+fmtTime(s0)+'–'+fmtTime(s1)+'.';
-  }
-  st.className='tl-m okk';lastExtKey=s0.toFixed(1)+'-'+s1.toFixed(1);
-  return true;
- }catch(e){
-  st.textContent=e.message||'Ekstrak lirik gagal.';st.className='tl-m err';
-  var wrap=$('lc-manual-wrap');if(wrap)wrap.open=true;
-  throw e;
- }finally{btn.disabled=false}
+ }
+ lastExtKey=s0.toFixed(1)+'-'+s1.toFixed(1);
+ return cachedLines;
 }
-$('lc-extract').onclick=function(){
- if(!decodedAudio)return say('Pilih file MP4/MP3 dulu.','err');
- var s0=Math.max(0,Math.min(decodedAudio.duration-1,parseTime($('lc-start').value,segStart)));
- var s1=Math.max(s0+2,Math.min(decodedAudio.duration,parseTime($('lc-end').value,segEnd)));
- extractLyrics(s0,s1).catch(function(e){say(e.message||'Ekstrak lirik gagal.','err')});
-};
-$('lc-audio').addEventListener('change',async function(){
- var f=this.files[0];if(!f)return;
+function handleFile(f){
+ if(!f)return;
+ selectedFile=f;cachedLines=[];lastExtKey='';
+ $('lc-dn').textContent=f.name;
+ $('lc-ds').textContent=(f.size/1048576).toFixed(1)+' MB · '+(f.type||'audio/video');
+ $('lc-audio').dispatchEvent(new Event('lc-load'));
+}
+var dz=$('lc-dz');
+['dragenter','dragover'].forEach(function(ev){dz.addEventListener(ev,function(e){e.preventDefault();dz.classList.add('over')})});
+['dragleave','drop'].forEach(function(ev){dz.addEventListener(ev,function(e){e.preventDefault();dz.classList.remove('over')})});
+dz.addEventListener('drop',function(e){if(e.dataTransfer&&e.dataTransfer.files[0])handleFile(e.dataTransfer.files[0])});
+dz.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();$('lc-audio').click()}});
+$('lc-audio').addEventListener('change',function(){if(this.files[0])handleFile(this.files[0])});
+$('lc-audio').addEventListener('lc-load',async function(){
+ var f=selectedFile;if(!f)return;
  stopSegPreview();
  if(f.size>40*1048576){say('File maksimal 40 MB.','err');return}
  if(prevUrl)URL.revokeObjectURL(prevUrl);
@@ -285,7 +279,7 @@ $('lc-audio').addEventListener('change',async function(){
  if(isVid){v.src=prevUrl;a.removeAttribute('src')}else{a.src=prevUrl;v.removeAttribute('src')}
  $('lc-prev-wrap').hidden=false;
  $('lc-audio-meta').textContent='Menganalisis beat & vokal…';
- $('lc-beat-list').innerHTML='';$('lc-auto-sync').disabled=true;$('lc-extract').disabled=true;lastExtKey='';$('lc-lyrics').value='';$('lc-ext-status').textContent='Menganalisis beat & vokal…';
+ $('lc-beat-list').innerHTML='';lastExtKey='';cachedLines=[];
  try{
   var AC=window.AudioContext||window.webkitAudioContext,ac=new AC();
   decodedAudio=await ac.decodeAudioData(await f.arrayBuffer());
@@ -308,7 +302,7 @@ $('lc-audio').addEventListener('change',async function(){
   vocalOnsets=beats((await offV.startRendering()).getChannelData(0),sr);
   ac.close();
   refreshSegments();
-  $('lc-auto-sync').disabled=false;$('lc-extract').disabled=false;$('lc-ext-status').textContent='Siap ekstrak lirik otomatis dari '+fmtTime(segStart)+'–'+fmtTime(segEnd)+'.';
+  
   $('lc-audio-meta').textContent='Durasi '+fmtTime(dur)+' · '+allBeats.length+' beat terdeteksi · '+vocalOnsets.length+' titik vokal';
   say('File siap. Pilih bagian beat di atas lalu buat video.','okk');
  }catch(e){
@@ -437,7 +431,7 @@ function makeScene(plate,T){
 form.addEventListener('submit',async function(ev){
  ev.preventDefault();
  stopSegPreview();
- var f=$('lc-audio').files[0],btn=$('lc-go'),bar=$('lc-bar'),AC=window.AudioContext||window.webkitAudioContext;
+ var f=selectedFile||$('lc-audio').files[0],btn=$('lc-go'),bar=$('lc-bar'),AC=window.AudioContext||window.webkitAudioContext;
  if(!f)return say('Pilih file MP4/MP3 dulu.','err');
  if(!decodedAudio)return say('Tunggu analisis beat selesai dulu.','err');
  if(!window.THREE)return say('Mesin 3D belum termuat. Cek koneksi lalu muat ulang halaman.','err');
@@ -447,11 +441,11 @@ form.addEventListener('submit',async function(ev){
  var dur=s1-s0;
  var segBeats=allBeats.filter(function(b){return b[0]>=s0&&b[0]<=s1}).map(function(b){return[b[0]-s0,b[1]]});
  var segKey=s0.toFixed(1)+'-'+s1.toFixed(1);
- if(!$('lc-lyrics').value.trim()||(lastExtKey&&lastExtKey!==segKey)){
-  btn.disabled=true;say('Mengekstrak lirik otomatis dari audio…');
-  try{await extractLyrics(s0,s1)}catch(err){btn.disabled=false;return say(err.message||'Ekstrak lirik gagal.','err')}
+ if(!cachedLines.length||lastExtKey!==segKey){
+  btn.disabled=true;bar.hidden=false;bar.style.setProperty('--w','5%');say('Mengekstrak lirik otomatis dari '+fmtTime(s0)+'–'+fmtTime(s1)+'…');
+  try{await extractLyrics(s0,s1)}catch(err){bar.hidden=true;btn.disabled=false;return say(err.message||'Ekstrak lirik gagal.','err')}
  }
- var T=currentTheme(),title=$('lc-title').value.trim()||'lyric.ts',lines=parse($('lc-lyrics').value,dur);
+ var T=currentTheme(),title=$('lc-title').value.trim()||'lyric.ts',lines=cachedLines;
  var opts={jj:$('lc-jj').checked,disco:$('lc-disco').checked,orbs:$('lc-orbs').checked,chrom:$('lc-chrom').checked,dof:$('lc-dof').checked,pop:$('lc-pop').checked,ide:$('lc-ide').checked,term:$('lc-term').checked};
  var fps=+$('lc-fps').value||30;
  var ac=new AC(),scene,rec,stream,hidden=function(){if(document.hidden&&rec&&rec.state==='recording'){rec.failed=true;rec.stop()}};
