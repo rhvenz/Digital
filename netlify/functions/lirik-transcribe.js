@@ -51,12 +51,14 @@ exports.handler = async function (event) {
   const primaryModel = (process.env.GEMINI_MODEL || DEFAULT_MODEL).trim() || DEFAULT_MODEL;
 
   const prompt = [
-    `Transkripsikan lirik lagu yang dinyanyikan pada audio berdurasi ${safeDur.toFixed(1)} detik ini.`,
-    'Aturan:',
+    `Transkripsikan lirik lagu yang BENAR-BENAR dinyanyikan pada potongan audio berdurasi ${safeDur.toFixed(1)} detik ini.`,
+    'Aturan wajib:',
+    '- Dengar kata demi kata dengan teliti. Jangan mengarang atau menebak kata yang tidak terdengar.',
     '- Pertahankan bahasa asli lirik (Indonesia, Inggris, Jawa, Jepang, Korea, dll). Jangan terjemahkan.',
-    '- Bagi per frasa pendek yang enak dibaca di video vertikal 9:16 (3-7 kata per baris).',
-    '- Isi t0 dan t1 (detik relatif dari 0.0 sampai ' + safeDur.toFixed(1) + ') sesuai momen vokal terdengar.',
-    '- Isi field "code" dengan 1 baris TypeScript/JS pendek bergaya IDE yang memasukkan teks lirik secara natural (mis. const feel = "teks"; atau lyric.emit("teks"); atau return vibe.sync("teks");).',
+    '- Pertahankan kata berulang apa adanya jika memang dinyanyikan berulang (mis. "Tokyo, Tokyo, Tokyo").',
+    '- Bagi per frasa pendek 3-7 kata per baris sesuai ritme vokal.',
+    '- Isi t0 dan t1 (detik relatif dari 0.0 sampai ' + safeDur.toFixed(1) + ') tepat saat vokal baris tersebut terdengar.',
+    '- Isi field "code" dengan 1 baris TypeScript/JS yang BERVARIASI antar baris (JANGAN mengulang "const vibe =" terus). Contoh variasi: i.wokeUp("..."); mood.set("..."); const vibe = "..."; lyric.emit("..."); everybody.sing("..."); return play("...");',
     '- Jika bagian ini murni instrumental tanpa vokal, kembalikan array kosong [].'
   ].join('\n');
 
@@ -69,7 +71,7 @@ exports.handler = async function (event) {
       ]
     }],
     generationConfig: {
-      temperature: 0.1,
+      temperature: 0.0,
       responseMimeType: 'application/json',
       responseSchema: {
         type: 'OBJECT',
