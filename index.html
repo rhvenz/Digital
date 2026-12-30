@@ -27,7 +27,7 @@
 <script>try{var zt=localStorage.getItem('rt-theme');if(!zt)zt=matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light';document.documentElement.dataset.theme=zt;var zl=localStorage.getItem('rt-lang');if(zl!=='id'&&zl!=='en')zl='en';document.documentElement.dataset.lang=zl;document.documentElement.lang=zl;if(localStorage.getItem('zp-reduced-motion')==='1'||matchMedia('(prefers-reduced-motion:reduce)').matches)document.documentElement.classList.add('zp-reduced-motion')}catch(e){}</script>
 <script>try{if(!sessionStorage.getItem('np-intro')&&!matchMedia('(prefers-reduced-motion:reduce)').matches)document.documentElement.classList.add('wi')}catch(e){}</script>
 
-  <link rel="stylesheet" href="styles.css?v=skyice43"/>
+  <link rel="stylesheet" href="styles.css?v=skyice47"/>
 </head>
 <body>
 <div id="ld" role="status" aria-live="polite"><i class="ld-logo" aria-hidden="true"><img src="icon.svg?v=3" alt="" width="40" height="40"></i><p id="ld-t">Reading data…</p><span class="ld-bar" aria-hidden="true"><b></b></span></div>
@@ -208,9 +208,11 @@
 </div>
 </div>
 
-<div class="lc-head-row"><span class="tl-l">Tema</span><button type="button" class="lc-mini-btn" id="lc-theme-rand">Acak tema</button></div>
+<div class="lc-head-row"><span class="tl-l">Tema &amp; Prompt Tema</span><button type="button" class="lc-mini-btn" id="lc-theme-rand">Acak tema</button></div>
 <input type="hidden" id="lc-theme" value="neon_disco">
 <div class="lc-themes" id="lc-theme-grid" role="group" aria-label="Pilih tema editor"></div>
+<label class="tl-l" for="lc-theme-prompt" style="margin-top:10px">Prompt tema (opsional, diikuti penuh saat render)</label>
+<input class="tl-i" id="lc-theme-prompt" maxlength="160" placeholder="Contoh: Shibuya malam hujan neon pink cyan, sakura...">
 
 <div class="lc-head-row"><span class="tl-l">Efek animasi</span><button type="button" class="lc-mini-btn" id="lc-eff-all">Semua aktif</button></div>
 <div class="lc-effs">
@@ -225,16 +227,28 @@
 </div>
 
 <div class="row2">
-<div><label class="tl-l" for="lc-title">Nama tab</label><input class="tl-i" id="lc-title" value="lyric.ts" maxlength="16"></div>
-<div><label class="tl-l" for="lc-fps">Frame rate</label><select class="tl-i" id="lc-fps"><option value="24">24 fps</option><option value="30" selected>30 fps</option></select></div>
+<div><label class="tl-l" for="lc-tab-mode">Mode nama tab</label><select class="tl-i" id="lc-tab-mode"><option value="song" selected>Sesuai lagu</option><option value="lyric2">2 kalimat lirik</option><option value="manual">Manual</option></select></div>
+<div><label class="tl-l" for="lc-fps">Frame rate</label><select class="tl-i" id="lc-fps"><option value="24">24 fps</option><option value="30" selected>30 fps</option><option value="60">60 fps</option><option value="90">90 fps</option></select></div>
 </div>
+<div class="lc-tab-wrap"><label class="tl-l" for="lc-title">Nama tab aktif</label><input class="tl-i" id="lc-title" value="lyric.ts" maxlength="40" placeholder="Otomatis dari lagu / 2 kalimat lirik"></div>
+<div class="lc-pipe" id="lc-pipe" hidden>
+<span class="lc-step" id="lc-st-eval">1. Evaluasi lagu</span>
+<span class="lc-step" id="lc-st-ext">2. Ekstrak lirik</span>
+<span class="lc-step" id="lc-st-ver">3. Cek lirik</span>
+<span class="lc-step" id="lc-st-ren">4. Render video</span>
+</div>
+<div class="lc-lyric-box" id="lc-lyric-box" hidden>
+<div class="lc-head-row" style="margin:0 0 6px"><span class="tl-l" id="lc-lyric-title">Lirik terverifikasi</span><button type="button" class="lc-mini-btn" id="lc-reextract">Ekstrak ulang</button></div>
+<div class="lc-lyric-prev" id="lc-lyric-prev"></div>
+</div>
+<label class="tgl" style="margin-top:10px"><input type="checkbox" id="lc-autorun" checked><i></i><span>Auto eksekusi video setelah evaluasi &amp; lirik selesai</span></label>
 <div class="btns"><button class="btn" id="lc-go" type="submit">Buat Video</button></div>
 </form>
 <div class="tl-bar det" id="lc-bar" role="progressbar" aria-label="Progres render" aria-valuemin="0" aria-valuemax="100" hidden><i></i></div>
 <p class="tl-m" id="lc-msg" role="status" aria-live="polite"></p>
 <div id="lc-res" hidden><video id="lc-video" controls playsinline style="width:100%;max-height:70vh;border-radius:16px"></video>
 <div class="btns"><a class="btn" id="lc-dl">Download Video</a></div></div>
-<p class="tl-note">Lirik otomatis diekstrak dari menit terpilih saat video dibuat. Render berjalan di device kamu.</p>
+<p class="tl-note">Upload MP4/MP3 akan otomatis evaluasi beat, ekstrak &amp; cek lirik, lalu langsung eksekusi video 9:16 sesuai prompt tema (24/30/60/90 fps).</p>
 </div>
 <div aria-labelledby="tt-web2apk" hidden id="tp-web2apk" role="tabpanel">
 <div class="head"><span aria-hidden="true" class="logo lg-mini">▣</span><div><h2>Web2Apk</h2><div class="sub">Convert website jadi APK Android</div></div></div>
@@ -320,8 +334,8 @@
   <script src="https://cdn.jsdelivr.net/npm/vanta@0.5.24/dist/vanta.net.min.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/rough-notation@0.5.1/lib/rough-notation.iife.js" defer></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/lottie-web/5.12.2/lottie.min.js" defer></script>
-  <script src="i18n.js?v=skyice43" defer></script>
-  <script src="app.js?v=skyice43" defer></script>
-  <script src="lirik.js?v=skyice43" defer></script>
+  <script src="i18n.js?v=skyice47" defer></script>
+  <script src="app.js?v=skyice47" defer></script>
+  <script src="lirik.js?v=skyice47" defer></script>
 </body>
 </html>

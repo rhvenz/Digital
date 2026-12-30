@@ -1,5 +1,5 @@
-const CACHE = 'zhenzhub-tools-sky-ice-v46';
-const APP_SHELL = ['./', './index.html', './styles.css?v=skyice43', './i18n.js?v=skyice43', './app.js?v=skyice43', './lirik.js?v=skyice43', './manifest.webmanifest', './icon.svg?v=3'];
+const CACHE = 'zhenzhub-tools-sky-ice-v47';
+const APP_SHELL = ['./', './index.html', './styles.css?v=skyice47', './i18n.js?v=skyice47', './app.js?v=skyice47', './lirik.js?v=skyice47', './manifest.webmanifest', './icon.svg?v=3'];
 
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(APP_SHELL)));

@@ -1,4 +1,4 @@
-// Ekstrak lirik & timestamp dari potongan audio menggunakan Gemini API.
+// Ekstrak & verifikasi lirik, judul lagu, serta kode TypeScript bertema dari potongan audio menggunakan Gemini API.
 const DEFAULT_MODEL = 'gemini-helium';
 const FALLBACK_MODEL = 'gemini-3.5-flash-lite';
 
@@ -40,7 +40,7 @@ exports.handler = async function (event) {
     return reply(400, { success: false, message: 'Body JSON tidak valid.' });
   }
 
-  const { audioBase64 = '', mimeType = 'audio/wav', duration = 20 } = payload;
+  const { audioBase64 = '', mimeType = 'audio/wav', duration = 20, themePrompt = '', songName = '' } = payload;
   if (!audioBase64 || typeof audioBase64 !== 'string') {
     return reply(400, { success: false, message: 'Data audio kosong.' });
   }
@@ -48,19 +48,25 @@ exports.handler = async function (event) {
     return reply(413, { success: false, message: 'Potongan audio terlalu besar. Pilih durasi 15–20 detik.' });
   }
   const safeDur = Math.max(1, Math.min(60, Number(duration) || 20));
+  const safeTheme = String(themePrompt || '').trim().slice(0, 200);
+  const safeSong = String(songName || '').trim().slice(0, 120);
   const primaryModel = (process.env.GEMINI_MODEL || DEFAULT_MODEL).trim() || DEFAULT_MODEL;
 
   const prompt = [
-    `Transkripsikan lirik lagu yang BENAR-BENAR dinyanyikan pada potongan audio berdurasi ${safeDur.toFixed(1)} detik ini.`,
+    `Evaluasi & transkripsikan lirik lagu yang BENAR-BENAR dinyanyikan pada potongan audio berdurasi ${safeDur.toFixed(1)} detik ini.`,
+    safeSong ? `Nama file sumber: "${safeSong}".` : '',
+    safeTheme ? `Prompt tema visual/kode dari user: "${safeTheme}". Sesuaikan nama fungsi, variabel, komentar, dan nuansa kode dengan tema tersebut.` : '',
     'Aturan wajib:',
     '- Dengar kata demi kata dengan teliti. Jangan mengarang atau menebak kata yang tidak terdengar.',
-    '- Pertahankan bahasa asli lirik (Indonesia, Inggris, Jawa, Jepang, Korea, dll). Jangan terjemahkan.',
+    '- Verifikasi ulang setiap baris agar sesuai vokal asli (bahasa Indonesia, Inggris, Jawa, Jepang, Korea, dll). Jangan terjemahkan.',
     '- Pertahankan kata berulang apa adanya jika memang dinyanyikan berulang (mis. "Tokyo, Tokyo, Tokyo").',
     '- Bagi per frasa pendek 3-7 kata per baris sesuai ritme vokal.',
-    '- Isi t0 dan t1 (detik relatif dari 0.0 sampai ' + safeDur.toFixed(1) + ') tepat saat vokal baris tersebut terdengar.',
-    '- Isi field "code" dengan 1 baris TypeScript/JS yang BERVARIASI antar baris (JANGAN mengulang "const vibe =" terus). Contoh variasi: i.wokeUp("..."); mood.set("..."); const vibe = "..."; lyric.emit("..."); everybody.sing("..."); return play("...");',
-    '- Jika bagian ini murni instrumental tanpa vokal, kembalikan array kosong [].'
-  ].join('\n');
+    `- Isi t0 dan t1 (detik relatif 0.0 sampai ${safeDur.toFixed(1)}) tepat saat vokal baris tersebut terdengar.`,
+    '- Isi field "code" dengan 1 baris TypeScript/JS yang BERVARIASI antar baris (JANGAN mengulang pola sama terus). Contoh: i.wokeUp("..."); mood.set("..."); const vibe = "..."; lyric.emit("..."); everybody.sing("..."); return play("...");',
+    '- Isi "songTitle" dengan perkiraan judul lagu singkat bila dikenali, atau string kosong "" bila tidak yakin.',
+    '- Isi "verified" = true hanya jika lirik sudah dicek ulang terhadap audio.',
+    '- Jika bagian ini murni instrumental tanpa vokal, kembalikan lines: [].'
+  ].filter(Boolean).join('\n');
 
   const body = {
     contents: [{
@@ -76,6 +82,8 @@ exports.handler = async function (event) {
       responseSchema: {
         type: 'OBJECT',
         properties: {
+          songTitle: { type: 'STRING' },
+          verified: { type: 'BOOLEAN' },
           lines: {
             type: 'ARRAY',
             items: {
@@ -127,7 +135,13 @@ exports.handler = async function (event) {
         return { t0, t1, text, code };
       }) : [];
 
-    return reply(200, { success: true, model: usedModel, lines });
+    return reply(200, {
+      success: true,
+      model: usedModel,
+      songTitle: typeof parsed.songTitle === 'string' ? parsed.songTitle.trim() : '',
+      verified: Boolean(parsed.verified),
+      lines
+    });
   } catch (err) {
     return reply(504, {
       success: false,
