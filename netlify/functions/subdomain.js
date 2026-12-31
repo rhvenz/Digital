@@ -18,7 +18,7 @@ function validIPv4(ip) {
   if (p.length !== 4 || !p.every((n) => /^(0|[1-9]\d{0,2})$/.test(n) && Number(n) <= 255)) return false;
   const [a, b] = p.map(Number);
   // tolak alamat lokal/privat
-  return !(a === 0 || a === 10 || a === 127 || a >= 224 || (a === 169 && b === 254) || (a === 172 && b >= 16 && b <= 31) || (a === 192 && b === 168));
+  return !(a === 0 || a === 10 || a === 127 || a >= 224 || (a === 100 && b >= 64 && b <= 127) || (a === 169 && b === 254) || (a === 172 && b >= 16 && b <= 31) || (a === 192 && b === 168));
 }
 
 exports.handler = async function (event) {
@@ -46,7 +46,7 @@ exports.handler = async function (event) {
     const found = await (await fetch(`${api}?name=${encodeURIComponent(full)}`, { headers, signal: AbortSignal.timeout(8000) })).json();
     if (!found.success) return fail(502, 'Cloudflare menolak akses. Cek token dan Zone ID.');
     if (found.result.length) return fail(409, 'Subdomain sudah dipakai.');
-    const ip = event.headers['x-nf-client-connection-ip'] || 'unknown';
+    const ip = event.headers['x-nf-client-connection-ip'] || event.headers['X-Nf-Client-Connection-Ip'] || 'unknown';
     const who = crypto.createHmac('sha256', token).update(ip).digest('hex').slice(0, 16);
     const day = new Date(Date.now() + 7 * 36e5).toISOString().slice(0, 10); // tanggal WIB
     const count = async (query) => {

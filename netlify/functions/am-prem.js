@@ -6,7 +6,7 @@ exports.handler = async function (event) {
   if (event.httpMethod !== 'POST') return reply(405, { success: false, message: 'Method tidak diizinkan.' });
 
   let body;
-  try { body = JSON.parse(event.body || '{}'); }
+  try { const rawBody = event.isBase64Encoded ? Buffer.from(event.body || '', 'base64').toString('utf8') : (event.body || '{}'); body = JSON.parse(rawBody); }
   catch (_) { return reply(400, { success: false, message: 'Payload JSON tidak valid.' }); }
 
   const email = typeof body.email === 'string' ? body.email.trim().toLowerCase() : '';

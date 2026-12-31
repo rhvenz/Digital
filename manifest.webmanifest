@@ -1,7 +1,7 @@
 {
   "name": "Resumi Tools",
   "short_name": "Resumi Tools",
-  "description": "Digital tools hub untuk mengolah media dan produktivitas.",
+  "description": "Digital tools hub for media processing and productivity.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
