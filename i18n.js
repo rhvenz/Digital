@@ -353,7 +353,7 @@ function applyNode(root,lang){
   var w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{
    acceptNode:function(n){
     var p=n.parentElement;
-    if(!p||p.tagName==='SCRIPT'||p.tagName==='STYLE'||p.closest('.lang-btn'))return NodeFilter.FILTER_REJECT;
+    if(!p||p.tagName==='SCRIPT'||p.tagName==='STYLE'||p.closest('.lang-btn,.brand'))return NodeFilter.FILTER_REJECT;
     return n.nodeValue&&n.nodeValue.trim()?NodeFilter.FILTER_ACCEPT:NodeFilter.FILTER_SKIP;
    }
   });
