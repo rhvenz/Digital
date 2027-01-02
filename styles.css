@@ -1740,3 +1740,4 @@ html[data-theme] body #v-tools #tsub[data-active-g="download"] .ts:not([data-g="
 #v-home .btns .btn{padding-left:8px;padding-right:8px;gap:6px}
 #v-home .btns .btn span{color:inherit!important;-webkit-text-fill-color:currentColor!important}
 html body #v-home#v-home .btns a.btn>span{color:inherit!important;-webkit-text-fill-color:currentColor!important}
+.ic-sp{--a:#036fa1;--b:#38bbf8}.ic-yp{--a:#0ea4e9;--b:#7dd4fc}

@@ -28,7 +28,7 @@
 <script>try{var zt=localStorage.getItem('rt-theme');if(!zt)zt=matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light';document.documentElement.dataset.theme=zt;var zl=localStorage.getItem('rt-lang');if(zl!=='id'&&zl!=='en')zl='en';document.documentElement.dataset.lang=zl;document.documentElement.lang=zl;if(localStorage.getItem('zp-reduced-motion')==='1'||matchMedia('(prefers-reduced-motion:reduce)').matches)document.documentElement.classList.add('zp-reduced-motion')}catch(e){}</script>
 <script>try{if(!sessionStorage.getItem('np-intro')&&!matchMedia('(prefers-reduced-motion:reduce)').matches)document.documentElement.classList.add('wi')}catch(e){}</script>
 
-  <link rel="stylesheet" href="styles.css?v=skyice57"/>
+  <link rel="stylesheet" href="styles.css?v=skyice58"/>
 </head>
 <body>
 <div id="ld" role="status" aria-live="polite"><i class="ld-logo" aria-hidden="true"><img src="icon.svg?v=6" alt="" width="40" height="40"></i><p id="ld-t">Reading data…</p><span class="ld-bar" aria-hidden="true"><b></b></span></div>
@@ -61,7 +61,7 @@
 </div></div>
 <div class="feat">
 <a class="card home-support-card" href="#profile" style="--c:51,176,234"><div class="lrow"><span aria-hidden="true" class="logo lg-support"></span></div><h3>Support</h3><p>Guides and help via Telegram.</p><span class="go">Open support</span></a>
-<a class="card home-tools-card" href="#tools" style="--c:40,161,217"><div class="lrow"><span aria-hidden="true" class="logo lg-tools"></span></div><h3>Feature</h3><p>HD Photo, AM Prem, Web2Apk, Subdomain, and Downloader.</p><span class="go">Open tools</span></a>
+<a class="card home-tools-card" href="#tools" style="--c:40,161,217"><div class="lrow"><span aria-hidden="true" class="logo lg-tools"></span></div><h3>Feature</h3><p>HD Photo, AM Prem, Web2Apk, Subdomain, Downloader, Spoti Play, and YT Play.</p><span class="go">Open tools</span></a>
 
 </div>
 <section class="dashboard-panel" aria-label="Usage summary">
@@ -104,12 +104,12 @@
 
 <div class="chips">
 <span class="chip ok purple-device-chip"><b>✓</b> Runs on your device</span>
-<span class="chip"><span class="sub">Total</span> <b>5 tools</b></span>
+<span class="chip"><span class="sub">Total</span> <b>7 tools</b></span>
 </div>
 <ol class="stp"><li><b>1</b>Choose tool</li><li><b>2</b>Input file</li><li><b>3</b>Get result</li></ol>
 <div aria-label="Tool categories" class="tcat" id="tcat" role="tablist">
 <button aria-selected="false" aria-expanded="false" class="tc" data-g="editor" role="tab" type="button"><b>Tools</b><span>4 tools</span></button>
-<button aria-selected="false" aria-expanded="false" class="tc" data-g="download" role="tab" type="button"><b>Download</b><span>1 tool</span></button>
+<button aria-selected="false" aria-expanded="false" class="tc" data-g="download" role="tab" type="button"><b>Download</b><span>3 tools</span></button>
 </div>
 <div aria-label="Tools in category" class="tsub" hidden id="tsub" role="tablist">
 <button type="button" class="ts" role="tab" data-t="hd" data-g="editor" aria-selected="false" aria-expanded="false"><span aria-hidden="true" class="logo ic ic-hd"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="5" width="16" height="16" rx="4"/><path d="m3 17 4.5-4.5 4 4 2.5-2.5 5 5"/><path d="M19 1.5v6M16 4.5h6"/></svg></span> HD Photo</button>
@@ -117,6 +117,8 @@
 <button type="button" class="ts" role="tab" data-t="web2apk" data-g="editor" aria-selected="false" aria-expanded="false"><span aria-hidden="true" class="logo ic ic-apk"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="6" y="2.5" width="12" height="19" rx="3"/><path d="M10.5 18h3M9.5 9 7.8 10.8l1.7 1.8M14.5 9l1.7 1.8-1.7 1.8"/></svg></span> Web2Apk</button>
 <button type="button" class="ts" role="tab" data-t="subdomain" data-g="editor" aria-selected="false" aria-expanded="false"><span aria-hidden="true" class="logo ic ic-sub"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3.5 3.5 3.5 14.5 0 18M12 3c-3.5 3.5-3.5 14.5 0 18"/></svg></span> Subdomain</button>
 <button type="button" class="ts" role="tab" data-t="downloader" data-g="download" aria-selected="false" aria-expanded="false"><span aria-hidden="true" class="logo ic ic-dl"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v11M7 10l5 5 5-5M4 16v2a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3v-2"/></svg></span> Downloader</button>
+<button type="button" class="ts" role="tab" data-t="spotiplay" data-g="download" aria-selected="false" aria-expanded="false"><span aria-hidden="true" class="logo ic ic-sp"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg></span> Spoti Play</button>
+<button type="button" class="ts" role="tab" data-t="ytplay" data-g="download" aria-selected="false" aria-expanded="false"><span aria-hidden="true" class="logo ic ic-yp"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="4"/><path d="m10 9 5 3-5 3z"/></svg></span> YT Play</button>
 </div>
 <p aria-live="polite" class="hint" id="tool-selection-hint">Pick a category to see the tools.</p>
 <div aria-label="Choose tool" class="tabs" id="ttabs" role="tablist"><i class="pill" id="tpill"></i>
@@ -125,6 +127,8 @@
 <button aria-controls="tp-web2apk" aria-selected="false" class="ttab" data-c="2,137,199" data-t="web2apk" id="tt-web2apk" role="tab" tabindex="-1"><span aria-hidden="true" class="logo ic ic-apk"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="6" y="2.5" width="12" height="19" rx="3"/><path d="M10.5 18h3M9.5 9 7.8 10.8l1.7 1.8M14.5 9l1.7 1.8-1.7 1.8"/></svg></span><span class="tx">Web2Apk</span></button>
 <button aria-controls="tp-subdomain" aria-selected="false" class="ttab" data-c="2,137,199" data-t="subdomain" id="tt-subdomain" role="tab" tabindex="-1"><span aria-hidden="true" class="logo ic ic-sub"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3.5 3.5 3.5 14.5 0 18M12 3c-3.5 3.5-3.5 14.5 0 18"/></svg></span><span class="tx">Subdomain</span></button>
 <button aria-controls="tp-downloader" aria-selected="false" class="ttab" data-c="2,137,199" data-t="downloader" id="tt-downloader" role="tab" tabindex="-1"><span aria-hidden="true" class="logo ic ic-dl"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v11M7 10l5 5 5-5M4 16v2a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3v-2"/></svg></span><span class="tx">Downloader</span></button>
+<button aria-controls="tp-spotiplay" aria-selected="false" class="ttab" data-c="2,137,199" data-t="spotiplay" id="tt-spotiplay" role="tab" tabindex="-1"><span aria-hidden="true" class="logo ic ic-sp"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg></span><span class="tx">Spoti Play</span></button>
+<button aria-controls="tp-ytplay" aria-selected="false" class="ttab" data-c="2,137,199" data-t="ytplay" id="tt-ytplay" role="tab" tabindex="-1"><span aria-hidden="true" class="logo ic ic-yp"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="4"/><path d="m10 9 5 3-5 3z"/></svg></span><span class="tx">YT Play</span></button>
 </div>
 <section class="card tl" hidden id="tcard" style="--c:2,137,199">
 <div aria-labelledby="tt-hd" hidden id="tp-hd" role="tabpanel">
@@ -238,6 +242,26 @@
 <p class="tl-m" id="dl-title" style="overflow-wrap:anywhere"></p><div id="dl-list"></div></div>
 <p class="tl-note">Links are processed by a third-party service. Only download content you own or have permission to use.</p>
 </div>
+<div aria-labelledby="tt-spotiplay" hidden id="tp-spotiplay" role="tabpanel">
+<div class="head"><span aria-hidden="true" class="logo ic ic-sp"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg></span><div><h2>Spoti Play</h2><div class="sub">Search and play with the official player</div></div></div>
+<form class="play-form" data-src="spotify">
+<input class="tl-i" name="q" aria-label="Song title or artist" placeholder="Song title or artist" maxlength="150" autocomplete="off" required>
+<div class="btns"><button class="btn" type="submit">Search and play</button></div>
+</form>
+<p class="tl-m" role="status" aria-live="polite"></p>
+<div class="play-res"></div>
+<p class="tl-note">Your search is sent to a third-party service.</p>
+</div>
+<div aria-labelledby="tt-ytplay" hidden id="tp-ytplay" role="tabpanel">
+<div class="head"><span aria-hidden="true" class="logo ic ic-yp"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="4"/><path d="m10 9 5 3-5 3z"/></svg></span><div><h2>YT Play</h2><div class="sub">Search and play with the official player</div></div></div>
+<form class="play-form" data-src="yt">
+<input class="tl-i" name="q" aria-label="Video or song title" placeholder="Video or song title" maxlength="150" autocomplete="off" required>
+<div class="btns"><button class="btn" type="submit">Search and play</button></div>
+</form>
+<p class="tl-m" role="status" aria-live="polite"></p>
+<div class="play-res"></div>
+<p class="tl-note">Your search is sent to a third-party service.</p>
+</div>
 
 
 
@@ -269,7 +293,7 @@
   <script src="https://cdn.jsdelivr.net/npm/vanta@0.5.24/dist/vanta.net.min.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/rough-notation@0.5.1/lib/rough-notation.iife.js" defer></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/lottie-web/5.12.2/lottie.min.js" defer></script>
-  <script src="i18n.js?v=skyice57" defer></script>
-  <script src="app.js?v=skyice57" defer></script>
+  <script src="i18n.js?v=skyice58" defer></script>
+  <script src="app.js?v=skyice58" defer></script>
 </body>
 </html>
