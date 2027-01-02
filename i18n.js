@@ -32,6 +32,7 @@ var PAIRS=[
  ['Resumi Tools — Beranda','Resumi Tools — Home'],
  ['Beranda','Home'],
  ['Alat','Tools'],
+ ['Fitur','Feature'],
  ['Bantuan','Support'],
  ['Pusat notifikasi','Notification center'],
  ['Notifikasi','Notifications'],
@@ -100,6 +101,7 @@ var PAIRS=[
  // Tools index & workspace
  ['Gunakan HD Foto, AM Prem, Web2Apk, dan Subdomain di Alat, serta Downloader di Unduh.','Use HD Photo, AM Prem, Web2Apk, and Subdomain in Tools, plus Downloader in Download.'],
  ['★ Favorit','★ Favorite'],
+ ['Favorit','Favorite'],
  ['AKSES CEPAT','QUICK ACCESS'],
  ['Alat Favorit','Favorite Tools'],
  ['Belum ada favorit. Ketuk ★ pada alat untuk menyimpan.','No favorites yet. Tap ★ on a tool to save it.'],

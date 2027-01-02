@@ -12,11 +12,12 @@ window.zpDownloadLink=function(a,url,name){var u;try{u=new URL(url,location.href
 
 // Resumi Tools — tools workspace application.
 
+function _isEN(){return (window.rtLang?window.rtLang.get():document.documentElement.dataset.lang||'en')==='en'}
+function _tr(s){return window.rtLang?window.rtLang.t(s):s}
+
 (function(){
 var $=function(i){return document.getElementById(i)},root=document.documentElement;
 
-function _isEN(){return (window.rtLang?window.rtLang.get():document.documentElement.dataset.lang||'en')==='en'}
-function _tr(s){return window.rtLang?window.rtLang.t(s):s}
 /* portofolio: isi url dan handle di sini */
 var LINKS=[
  {n:'Telegram',i:'data:image/jpeg;base64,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',b:'TG',c:'#229fd9',h:'t.me/n•••••••z',u:'https://t.me/nierzhenz'},
@@ -37,6 +38,7 @@ function route(){
    setTimeout(function(){old.hidden=true},450);
  }else{if(old)old.hidden=true;next.hidden=false}
  routeCurrent=v;
+ ord.forEach(function(k){if(!old&&k!==v)$('v-'+k).hidden=true});
  [].forEach.call(document.querySelectorAll('#bn a'),function(a){if(a.dataset.v===v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
  $('bnp').style.transform='translateX('+ord.indexOf(v)*100+'%)';
  var activeLink=document.querySelector('#bn a[data-v=\"'+v+'\"]');runMenuEffect(next,activeLink);
@@ -367,8 +369,9 @@ d.addEventListener('pointerout',function(e){var c=e.target.closest&&e.target.clo
   sub.querySelectorAll('.ts').forEach(function(b){var on=b.dataset.t===id;b.setAttribute('aria-selected',String(on));b.setAttribute('aria-expanded',String(on));});
  }
  function setGroup(group){openGroup=wanted=group;clearTimeout(closeTimer);sub.classList.remove('closing');if(fade){fade.cancel();fade=null}
+  sub.dataset.activeG=group||'';
   cat.querySelectorAll('.tc').forEach(function(b){b.setAttribute('aria-selected',String(b.dataset.g===group));b.setAttribute('aria-expanded',String(b.dataset.g===group));});
-  sub.querySelectorAll('.ts').forEach(function(b){b.hidden=b.dataset.g!==group;});
+  sub.querySelectorAll('.ts').forEach(function(b){var hide=!group||b.dataset.g!==group;b.hidden=hide;b.style.display=hide?'none':'';});
   sub.hidden=!group; sub.style.display=group?'grid':'none';
   if(!group)sub.classList.remove('peek');
  }
@@ -388,14 +391,13 @@ d.addEventListener('pointerout',function(e){var c=e.target.closest&&e.target.clo
  function chooseCategory(group){
   var next=wanted===group?null:group;wanted=next;clearTimeout(closeTimer);
   function finish(){setGroup(next);card.hidden=true;activeFeature=null;syncSub(null);}
-  if(openGroup&&next===openGroup){setGroup(next)}
-  else if(openGroup&&!isReduced()){
-   cat.querySelectorAll('.tc').forEach(function(b){b.setAttribute('aria-selected',String(b.dataset.g===next));b.setAttribute('aria-expanded',String(b.dataset.g===next));});
+  if(!next&&openGroup&&!isReduced()){
+   cat.querySelectorAll('.tc').forEach(function(b){b.setAttribute('aria-selected','false');b.setAttribute('aria-expanded','false');});
    sub.classList.add('closing');
-   if(!card.hidden&&!fade)fade=card.animate([{opacity:1,translate:'0 0',scale:1},{opacity:0,translate:'0 -10px',scale:.96}],{duration:420,easing:'cubic-bezier(.64,0,.78,0)',fill:'forwards'});
-   closeTimer=setTimeout(finish,570)}
+   if(!card.hidden&&!fade)fade=card.animate([{opacity:1,translate:'0 0',scale:1},{opacity:0,translate:'0 -10px',scale:.96}],{duration:260,easing:'cubic-bezier(.64,0,.78,0)',fill:'forwards'});
+   closeTimer=setTimeout(finish,300)}
   else finish();
-  if(hint)hint.textContent=next?'Category selected. Pick a feature.':'Pick a category to see the tools.';
+  if(hint)hint.textContent=_tr(next?'Category selected. Pick a feature.':'Pick a category to see the tools.');
  }
  function openFeature(id,toggle){
   if(!featureNames[id])return;
@@ -414,16 +416,10 @@ d.addEventListener('pointerout',function(e){var c=e.target.closest&&e.target.clo
  }
  window.zpFilterTools=function(query){var q=(query||'').trim().toLowerCase();card.hidden=true;activeFeature=null;syncSub(null);
   if(!q){setGroup(null);if(hint)hint.textContent='Pick a category to see the tools.';return}
-  setGroup(null);var n=0;sub.querySelectorAll('.ts').forEach(function(b){var ok=(featureNames[b.dataset.t]+' '+_tr(featureNames[b.dataset.t])+' '+b.dataset.t).toLowerCase().indexOf(q)>-1;b.hidden=!ok;if(ok)n++});
+  setGroup(null);var n=0;sub.querySelectorAll('.ts').forEach(function(b){var ok=(featureNames[b.dataset.t]+' '+_tr(featureNames[b.dataset.t])+' '+b.dataset.t).toLowerCase().indexOf(q)>-1;b.hidden=!ok;b.style.display=ok?'':'none';if(ok)n++});
   sub.hidden=!n;sub.style.display=n?'grid':'none';if(hint)hint.textContent=n?n+' features found.':'No matching tools.'};
  cat.addEventListener('click',function(e){var b=e.target.closest('.tc');if(b)chooseCategory(b.dataset.g);});
  cat.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){var b=e.target.closest('.tc');if(b){e.preventDefault();chooseCategory(b.dataset.g);}}});
- if(window.matchMedia&&matchMedia('(hover:hover)').matches){
-  var peekT=0,showPeek=function(){clearTimeout(peekT);if(openGroup)sub.classList.add('peek')},
-      hidePeek=function(){clearTimeout(peekT);peekT=setTimeout(function(){sub.classList.remove('peek')},260)};
-  cat.addEventListener('mouseenter',showPeek);cat.addEventListener('mouseleave',hidePeek);
-  sub.addEventListener('mouseenter',showPeek);sub.addEventListener('mouseleave',hidePeek);
- }
  sub.addEventListener('click',function(e){var b=e.target.closest('.ts');if(b)openFeature(b.dataset.t,true);});
  document.querySelectorAll('#ttabs .ttab').forEach(function(tab){tab.addEventListener('click',function(){openFeature(tab.dataset.t,false);});});
  document.addEventListener('rt-lang-change',function(){if(!hint)return;if(activeFeature)hint.textContent=_tr('Feature ready: '+featureNames[activeFeature]+'.');else hint.textContent=_tr(openGroup?'Category selected. Pick a feature.':'Pick a category to see the tools.');});
@@ -432,8 +428,9 @@ d.addEventListener('pointerout',function(e){var c=e.target.closest&&e.target.clo
 /* Halaman loading: awal, dan saat pindah ke Home, Tools, Support */
 (function(){
 var ld=document.getElementById('ld');if(!ld)return;
-var bar=ld.querySelector('b'),timer,last=null,names={home:'Home',tools:'Tools'};
+var bar=ld.querySelector('b'),timer,last=null,names={home:'Home',tools:'Feature'};
 var steps={"Resumi Tools":['Membaca data…','Menyiapkan tampilan…','Preparing page…'],Home:['Membuka Home…','Menyusun menu…','Preparing page…'],Tools:['Membaca tools…','Menyiapkan fitur…','Preparing page…'],Support:['Membuka Support…','Menyiapkan bantuan…','Preparing page…']},later=[];
+steps.Feature=steps.Fitur=steps.Tools;
 function show(name){clearTimeout(timer);later.forEach(clearTimeout);var t=document.getElementById('ld-t'),list=steps[name]||steps["Resumi Tools"];
  t.textContent=list[0];later=[setTimeout(function(){t.textContent=list[1]},450),setTimeout(function(){t.textContent=list[2]},900)];ld.classList.remove('off');
  bar.style.animation='none';void bar.offsetWidth;bar.style.animation='';timer=setTimeout(function(){ld.classList.add('off')},1350)}
@@ -470,6 +467,7 @@ document.addEventListener('click',function(e){if(e.target.closest('.ttab,.tc,.ts
   function read(key,fallback){try{return JSON.parse(localStorage.getItem(key))??fallback}catch(e){return fallback}}
   function write(key,value){try{localStorage.setItem(key,JSON.stringify(value))}catch(e){}}
   function count(key){var n=Number(localStorage.getItem(key)||0);return Number.isFinite(n)?n:0}
+  var STAR='<svg aria-hidden="true" viewBox="0 0 24 24"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1 6.2-5.5-2.9-5.5 2.9 1-6.2L3 9.6l6.2-.9z"/></svg>';
   function notify(message){var el=$('toast');if(!el)return;el.textContent=message;el.classList.add('show');clearTimeout(el._zpTimer);el._zpTimer=setTimeout(function(){el.classList.remove('show')},2300)}
   function stamp(){return new Date().toLocaleString(_isEN()?'en-US':'id-ID',{dateStyle:'short',timeStyle:'short'})}
   function toolName(id){return labels[id]||id}
@@ -479,7 +477,7 @@ document.addEventListener('click',function(e){if(e.target.closest('.ttab,.tc,.ts
   function renderRecent(){var el=$('recent-list');if(!el)return;var list=read(keys.recent,[]);el.innerHTML='';if(!list.length){el.innerHTML='<p class="empty-state">'+_tr('No activity yet. Try a tool above.')+'</p>';return}list.forEach(function(item){var row=document.createElement('div');row.className='activity-item';var main=document.createElement('span');main.textContent=item.name;var time=document.createElement('small');time.textContent=item.at;row.append(main,time);el.appendChild(row)})}
   function renderHistory(){var el=$('download-list');if(!el)return;var list=read(keys.history,[]);el.innerHTML='';if(!list.length){el.innerHTML='<p class="empty-state">'+_tr('No downloads recorded yet.')+'</p>';return}list.forEach(function(item){var row=document.createElement('div');row.className='activity-item';var main=document.createElement('span');main.textContent=item.name;var time=document.createElement('small');time.textContent=item.at;row.append(main,time);el.appendChild(row)})}
   function getFavorites(){return read(keys.favorites,[]).filter(function(id){return !!labels[id]})}
-  function renderFavorites(){var ids=getFavorites(),el=$('favorite-list');if(!el)return;el.innerHTML='';ids.forEach(function(id){var b=document.createElement('button');b.type='button';b.className='favorite-link';b.textContent='★ '+toolName(id);b.addEventListener('click',function(){var tab=$(id);if(tab){tab.click();logRecent(toolName(id));location.hash='#tools';tab.scrollIntoView({behavior:'smooth',block:'center'})}});el.appendChild(b)});if(!ids.length)el.innerHTML='<p class="empty-state">'+_tr('No favorites yet. Tap ★ on a tool to save it.')+'</p>';if($('favorite-count'))$('favorite-count').textContent=ids.length;if($('stat-favorites'))$('stat-favorites').textContent=ids.length;document.querySelectorAll('.fav-btn').forEach(function(star){var on=ids.indexOf(star.dataset.id)>-1;star.setAttribute('aria-pressed',String(on));star.textContent=on?'★':'☆';star.setAttribute('aria-label',_tr((on?'Remove from':'Add to')+' favorites: '+toolName(star.dataset.id)))})}
+  function renderFavorites(){var ids=getFavorites(),el=$('favorite-list');if(!el)return;el.innerHTML='';ids.forEach(function(id){var b=document.createElement('button');b.type='button';b.className='favorite-link';b.innerHTML=STAR;b.append(toolName(id));b.addEventListener('click',function(){var tab=$(id);if(tab){tab.click();logRecent(toolName(id));location.hash='#tools';tab.scrollIntoView({behavior:'smooth',block:'center'})}});el.appendChild(b)});if(!ids.length)el.innerHTML='<p class="empty-state">'+_tr('No favorites yet. Tap ★ on a tool to save it.')+'</p>';if($('favorite-count'))$('favorite-count').textContent=ids.length;if($('stat-favorites'))$('stat-favorites').textContent=ids.length;document.querySelectorAll('.fav-btn').forEach(function(star){var on=ids.indexOf(star.dataset.id)>-1;star.setAttribute('aria-pressed',String(on));star.innerHTML=STAR;star.setAttribute('aria-label',_tr((on?'Remove from':'Add to')+' favorites: '+toolName(star.dataset.id)))})}
   function updateStats(){if($('stat-uses'))$('stat-uses').textContent=count(keys.uses);if($('stat-downloads'))$('stat-downloads').textContent=count(keys.downloads);if($('stat-favorites'))$('stat-favorites').textContent=getFavorites().length}
   tabs.forEach(function(tab){
     var head=document.querySelector('#tp-'+tab.dataset.t+' .head');
