@@ -706,10 +706,12 @@ form.addEventListener('submit',async function(ev){
 });
 })();
 
-/* Spoti Play & YT Play: player resmi, tanpa unduhan */
+/* Spoti Play & YT Play: player resmi + tombol Unduh MP3 */
 document.querySelectorAll('.play-form').forEach(function(f){
  var msg=f.nextElementSibling,box=msg.nextElementSibling,btn=f.querySelector('button'),src=f.dataset.src;
  function say(t,c){msg.textContent=_tr(t);msg.className='tl-m'+(c?' '+c:'')}
+ function safeHttps(u){return typeof u==='string'&&/^https:\/\//i.test(u)}
+ function fname(t,fb){var s=String(t||fb||'audio').replace(/[^\w.-]+/g,'_').replace(/^_+|_+$/g,'').slice(0,50)||'audio';return s+'.mp3'}
  f.addEventListener('submit',async function(e){
   e.preventDefault();var q=f.q.value.trim();if(!q)return;
   btn.disabled=true;box.textContent='';say('Searching…');
@@ -720,7 +722,32 @@ document.querySelectorAll('.play-form').forEach(function(f){
    var i=document.createElement('iframe');i.title=d.title||q;i.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';
    i.src=src==='yt'?'https://www.youtube-nocookie.com/embed/'+d.id:'https://open.spotify.com/embed/track/'+d.id;
    i.style.cssText='display:block;width:100%;border:0;border-radius:16px;margin-top:12px;'+(src==='yt'?'aspect-ratio:16/9':'height:152px');
-   box.appendChild(i);say('')
+   box.appendChild(i);
+   var row=document.createElement('div');row.className='btns';row.style.marginTop='12px';
+   var name=fname(d.title||q,src+'-'+d.id);
+   await window.zpProxyReady;
+   if(safeHttps(d.audio)){
+    var a=document.createElement('a');a.className='btn';a.textContent=_tr('Download MP3');
+    window.zpDownloadLink(a,d.audio,name);row.appendChild(a);
+   }else{
+    var db=document.createElement('button');db.type='button';db.className='btn';db.textContent=_tr('Download MP3');
+    var pageUrl=src==='yt'?'https://www.youtube.com/watch?v='+d.id:'https://open.spotify.com/track/'+d.id;
+    db.addEventListener('click',async function(){
+     db.disabled=true;db.textContent=_tr('Getting MP3…');say('Getting MP3…');
+     try{
+      var dr=await fetch('/.netlify/functions/downloader?'+new URLSearchParams({url:pageUrl}),{signal:AbortSignal.timeout(25000)});
+      var dd=await dr.json().catch(function(){return null});
+      var list=(dd&&dd.result&&Array.isArray(dd.result.medias))?dd.result.medias.filter(function(m){return safeHttps(m.url)}):[];
+      var pick=list.find(function(m){return m.type==='audio'||/mp3|m4a/i.test(m.extension||'')})||list[0];
+      if(!pick){say('MP3 unavailable. Try another title.','err');return}
+      var a=document.createElement('a');window.zpDownloadLink(a,pick.url,name);a.click();
+      say('MP3 is ready to download.','okk');
+     }catch(_){say('MP3 unavailable. Try another title.','err')}
+     finally{db.disabled=false;db.textContent=_tr('Download MP3')}
+    });
+    row.appendChild(db);
+   }
+   box.appendChild(row);say('')
   }catch(err){say('Cannot reach the server. Please try again.','err')}
   finally{btn.disabled=false}
  });
